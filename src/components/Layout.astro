@@ -1,6 +1,7 @@
 ---
 import archivoFont from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url';
 import siteStyles from '../styles/site.css?url';
+import fundingBanner from '../assets/financiacion-aei.webp?url';
 import ExternalLink from './ExternalLink.astro';
 import { copy } from '../content';
 import { grant, href, projectTitle, sources, type Language, type Section } from '../project';
@@ -104,7 +105,7 @@ const structured = isHome ? {
           </nav>
         </div>
         <div class="funding">
-          <ExternalLink href={sources.aei}><img loading="lazy" src="/financiacion-aei.webp" width="1500" height="291" alt={c.fundingAlt} /></ExternalLink>
+          <ExternalLink href={sources.aei}><img src={fundingBanner} width="1500" height="291" decoding="sync" alt={c.fundingAlt} /></ExternalLink>
           <p>{c.funding} <ExternalLink href={sources.fundingDoi}>10.13039/501100011033</ExternalLink></p>
         </div>
       </div>

@@ -341,7 +341,7 @@ h3 { font-size: clamp(1.15rem, 1.8vw, 1.45rem); font-weight: 700; }
   text-decoration: none;
 }
 .pub-actions a:hover { border-color: var(--ink); text-decoration: underline; }
-.pub-actions .platform-link img { width: 1rem; height: 1rem; }
+.pub-actions .platform-link .platform-icon { width: 1rem; height: 1rem; }
 
 /* Team (preserved) */
 .team-directory { display: grid; gap: clamp(2.5rem, 5vw, 4.5rem); }
@@ -365,7 +365,7 @@ h3 { font-size: clamp(1.15rem, 1.8vw, 1.45rem); font-weight: 700; }
 
 /* External links & contact */
 .platform-link { display: inline-flex; align-items: center; gap: .45rem; }
-.platform-link img { flex: none; width: 1.2rem; height: 1.2rem; object-fit: contain; }
+.platform-link .platform-icon { flex: none; width: 1.2rem; height: 1.2rem; object-fit: contain; display: block; }
 .new-tab-icon { flex: none; width: .85em; height: .85em; margin-inline-start: .25em; vertical-align: -.08em; }
 .platform-link .new-tab-icon, .funding > a .new-tab-icon { margin-inline-start: 0; }
 .contact-detail h2 { margin: 0 0 .85rem; }
