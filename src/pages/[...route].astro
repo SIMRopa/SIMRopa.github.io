@@ -1,0 +1,185 @@
+---
+import Layout from '../components/Layout.astro';
+import ExternalLink from '../components/ExternalLink.astro';
+import ProjectHome from '../components/ProjectHome.astro';
+import ConproArchive from '../components/ConproArchive.astro';
+import PublicationsList from '../components/PublicationsList.astro';
+import { conproCopy } from '../conpro';
+import { publicationsCopy } from '../publications';
+import { copy } from '../content';
+import { grant, href, routes, sources, team, type Language, type Person, type Section } from '../project';
+
+export function getStaticPaths() {
+  return (Object.keys(routes) as Language[]).flatMap((lang) => [
+    ...(Object.keys(routes[lang]) as Section[]).map((section) => ({
+      params: { route: routes[lang][section] || undefined },
+      props: { lang, section },
+    })),
+    ...team.map((person) => ({
+      params: { route: routes[lang].team + '/' + person.slug },
+      props: { lang, section: 'team' as const, person },
+    })),
+  ]);
+}
+
+interface Props { lang: Language; section: Section; person?: Person }
+const { lang, section, person } = Astro.props;
+const c = copy[lang];
+const sectionTitles = { ...c.nav, home: 'SIMROPA', project: c.projectHeading, publications: publicationsCopy[lang].pageTitle, conpro: conproCopy[lang].pageTitle };
+const title = person?.name ?? sectionTitles[section];
+const sectionLead = {
+  home: c.description,
+  project: c.projectLead,
+  publications: publicationsCopy[lang].lead,
+  conpro: conproCopy[lang].lead,
+  team: c.teamLead,
+  contact: `${c.contactPerson} · ${c.contactDept} · ${c.institution}`,
+};
+const personRole = person ? (person.roleLabel?.[lang] ?? c.roles[person.role]) : undefined;
+const description = person ? `${person.name} · ${personRole} · SIMROPA · ${grant}` : sectionLead[section];
+---
+<Layout {lang} {section} {title} {description} slug={person?.slug}>
+  {section === 'home' ? (
+    <ProjectHome {lang} />
+  ) : (
+    <>
+      {person && (
+        <div class="breadcrumb-bar">
+          <div class="shell">
+            <nav class="breadcrumb" aria-label={c.breadcrumbLabel}>
+              <ol>
+                <li><a href={href(lang, 'team')}>{c.nav.team}</a></li>
+                <li><a href={href(lang, 'team', person.slug)} aria-current="page">{person.name}</a></li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+      )}
+      <section class="page-intro">
+        <div class="shell">
+          {person ? (
+            <div class="person-header">
+              <div class="person-portrait">
+                {person.photo ? (
+                  <img
+                    src={person.photo.src}
+                    width={person.photo.width}
+                    height={person.photo.height}
+                    alt={`${c.portraitOf} ${person.name}`}
+                    fetchpriority="high"
+                  />
+                ) : (
+                  <div class="person-monogram" aria-hidden="true">{person.initials}</div>
+                )}
+              </div>
+              <div class="person-heading">
+                <h1>{title}</h1>
+                <p>{personRole}</p>
+              </div>
+            </div>
+          ) : (
+            <h1>{title}</h1>
+          )}
+        </div>
+      </section>
+
+      {section === 'project' && (
+        <div class="shell section-block aei-dossier">
+          <section id="contexto" class="aei-band">
+            <h2>{c.aei.contextTitle}</h2>
+            <div class="aei-prose">
+              {c.aei.contextParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+            </div>
+          </section>
+
+          <section id="objetivos" class="aei-band">
+            <h2>{c.aei.objectivesTitle}</h2>
+            <div class="aei-prose">
+              <ol class="aei-numbered">
+                {c.aei.objectives.map((objective, idx) => (
+                  <li>
+                    <span class="aei-index" aria-hidden="true">{idx + 1}</span>
+                    <p>{objective}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+
+          <section id="hipotesis" class="aei-band">
+            <h2>{c.aei.hypothesisTitle}</h2>
+            <div class="aei-prose">
+              <p class="aei-statement">{c.aei.hypothesisText}</p>
+            </div>
+          </section>
+
+          <section id="metodologia" class="aei-band">
+            <h2>{c.aei.methodologyTitle}</h2>
+            <div class="aei-prose">
+              <p>{c.aei.methodologyIntro}</p>
+              <ol class="aei-numbered">
+                {c.aei.methodologySources.map((source, idx) => (
+                  <li>
+                    <span class="aei-index" aria-hidden="true">{idx + 1}</span>
+                    <p>{source}</p>
+                  </li>
+                ))}
+              </ol>
+              <div class="aei-strategy">
+                <h3>{c.aei.analyticalTitle}</h3>
+                <p>{c.aei.analyticalStrategy}</p>
+              </div>
+            </div>
+          </section>
+
+          <section id="palabras-clave" class="aei-band">
+            <h2>{c.aei.keywordsTitle}</h2>
+            <div class="aei-prose">
+              <ul class="aei-keywords" role="list">
+                {c.aei.keywords.map((keyword) => <li>{keyword}</li>)}
+              </ul>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {section === 'publications' && <PublicationsList {lang} />}
+
+      {section === 'conpro' && <ConproArchive {lang} />}
+
+      {section === 'team' && (person ? (
+        (person.period || person.orcid) && (
+          <section class="shell section-block">
+            <dl class="person-data">
+              {person.period && <div><dt>{c.period}</dt><dd>{person.period}</dd></div>}
+              {person.orcid && <div><dt>ORCID</dt><dd><ExternalLink href={'https://orcid.org/' + person.orcid} platform="orcid">{person.orcid}</ExternalLink></dd></div>}
+            </dl>
+          </section>
+        )
+      ) : (
+        <div class="shell section-block team-directory">
+          {(['lead', 'member', 'former'] as const).map((role) => (
+            <section class="team-group">
+              <h2>{c.groups[role]}</h2>
+              <ul role="list">
+                {team.filter((entry) => entry.role === role).map((entry) => (
+                  <li><a href={href(lang, 'team', entry.slug)}>{entry.name}</a>{entry.period && <span>{entry.period}</span>}</li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      ))}
+
+      {section === 'contact' && (
+        <section class="shell section-block">
+          <div class="contact-detail">
+            <h2>{c.contactPerson}</h2>
+            <p>{c.contactRole}<br />{c.contactDept}<br />{c.institution}</p>
+            <a class="button button-ink" href={'mailto:' + sources.email}>{sources.email}</a>
+          </div>
+        </section>
+      )}
+    </>
+  )}
+</Layout>

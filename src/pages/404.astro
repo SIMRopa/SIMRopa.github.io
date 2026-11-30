@@ -1,0 +1,885 @@
+---
+import archivoFont from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url';
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f8f6" />
+    <meta name="robots" content="noindex" />
+    <link rel="preload" href={archivoFont} as="font" type="font/woff2" crossorigin="anonymous" />
+    <title>404 · Sin señal | SIMROPA</title>
+    <script is:inline>
+      (() => {
+        const path = window.location.pathname || '';
+        let fromEnRef = false;
+        try {
+          if (document.referrer) {
+            const refUrl = new URL(document.referrer);
+            fromEnRef = refUrl.origin === window.location.origin && /^\/en(\/|$)/.test(refUrl.pathname);
+          }
+        } catch {}
+        const lang = /^\/en(\/|$)/.test(path) || fromEnRef ? 'en' : 'es';
+        document.documentElement.dataset.lang = lang;
+        document.documentElement.lang = lang;
+        if (lang === 'en') document.title = '404 · No signal | SIMROPA';
+      })();
+    </script>
+    <style is:inline set:html={`
+      @font-face {
+        font-family: 'Archivo Variable';
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: optional;
+        src: url('${archivoFont}') format('woff2');
+      }
+    `} />
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f7f8f6;
+        --white: #ffffff;
+        --map-land: #eef2f5;
+        --map-water: #dfe7ef;
+        --map-park: #e4ece6;
+        --map-road: #ffffff;
+        --map-minor: rgba(255, 255, 255, 0.72);
+        --ink: #152743;
+        --ink-deep: #101e33;
+        --muted: #516075;
+        --line: #d4dbe4;
+        --amber: #eda832;
+        --signal-lost: #b8442a;
+        --margin: clamp(1.25rem, 4vw, 4rem);
+        font: 400 100% / 1.6 'Archivo Variable', system-ui, sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; }
+      body {
+        min-height: 100svh;
+        display: grid;
+        grid-template-rows: auto 1fr;
+        background: var(--paper);
+      }
+
+      a { color: inherit; text-decoration-thickness: 0.085em; text-underline-offset: 0.22em; }
+      a:hover { text-decoration-thickness: 0.15em; }
+      :focus-visible { outline: 3px solid #a15100; outline-offset: 3px; }
+      ::selection { background: var(--amber); color: var(--ink-deep); }
+
+      /* Same calm SIMROPA header */
+      .site-header {
+        position: relative;
+        z-index: 3;
+        background: var(--paper);
+        border-bottom: 1px solid var(--line);
+      }
+      .shell { width: min(100% - 2 * var(--margin), 84rem); margin-inline: auto; }
+      .header-grid {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        column-gap: clamp(1rem, 3vw, 3rem);
+        min-block-size: 5rem;
+      }
+      .brand {
+        width: fit-content;
+        font-size: 1.38rem;
+        letter-spacing: -0.04em;
+        font-weight: 820;
+        text-decoration: none;
+        padding-block: 0.35rem;
+      }
+      .site-nav { display: flex; gap: clamp(1.25rem, 3vw, 2.8rem); }
+      .site-nav a, .lang-btn {
+        display: inline-flex;
+        align-items: center;
+        min-block-size: 2.75rem;
+        text-decoration: none;
+        font: inherit;
+        font-size: 0.98rem;
+        font-weight: 620;
+        color: var(--ink);
+        background: transparent;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+      }
+      .site-nav a:hover, .lang-btn:hover { text-decoration: underline; text-underline-offset: 0.32em; }
+      .lang-btn { justify-self: end; }
+
+      /* Full-viewport daylight map canvas */
+      .map-viewport {
+        position: relative;
+        overflow: hidden;
+        background: var(--map-land);
+        min-height: 36rem;
+      }
+
+      .cartography {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        pointer-events: none;
+      }
+      .map-label {
+        fill: rgba(81, 96, 117, 0.52);
+        font-family: 'Archivo Variable', system-ui, sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+      }
+      .map-label-minor {
+        fill: rgba(81, 96, 117, 0.38);
+        font-family: 'Archivo Variable', system-ui, sans-serif;
+        font-size: 9.5px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Last-known garment trajectory */
+      .trail-solid {
+        fill: none;
+        stroke: var(--ink);
+        stroke-opacity: 0.34;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+      }
+      .trail-fade {
+        fill: none;
+        stroke: var(--ink);
+        stroke-opacity: 0.24;
+        stroke-width: 2;
+        stroke-dasharray: 5 8;
+        stroke-linecap: round;
+        transition: stroke-opacity 0.5s ease;
+      }
+      [data-state="lost"] .trail-fade {
+        stroke: var(--signal-lost);
+        stroke-opacity: 0.34;
+      }
+
+      /* Physical AirTag tracker positioned on the open map */
+      .tracker-anchor {
+        position: absolute;
+        left: 63%;
+        top: 44%;
+        transform: translate(-50%, -50%);
+        z-index: 2;
+        display: grid;
+        place-items: center;
+      }
+
+      /* Concentric Find-My ripples (no military radar sweep) */
+      .signal-ring {
+        position: absolute;
+        width: 8.5rem;
+        height: 8.5rem;
+        border-radius: 50%;
+        background: rgba(21, 39, 67, 0.07);
+        border: 1.5px solid rgba(21, 39, 67, 0.24);
+        opacity: 0;
+        pointer-events: none;
+      }
+      [data-state="lost"] .signal-ring {
+        background: rgba(184, 68, 42, 0.06);
+        border-color: rgba(184, 68, 42, 0.28);
+      }
+
+      /* Subtle Precision-Finding directional pointer around puck */
+      .compass-orbit {
+        position: absolute;
+        width: 11.2rem;
+        height: 11.2rem;
+        border-radius: 50%;
+        transform: rotate(var(--bearing, 48deg));
+        transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+        pointer-events: none;
+      }
+      [data-state="lost"] .compass-orbit {
+        opacity: 0.22;
+      }
+      .compass-tip {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 0;
+        height: 0;
+        transform: translate(-50%, -45%);
+        border-inline: 6px solid transparent;
+        border-bottom: 10px solid var(--ink);
+      }
+
+      /* Matte physical tracker puck (interactive easter egg button) */
+      .tracker-puck {
+        position: relative;
+        width: 6.4rem;
+        height: 6.4rem;
+        border-radius: 50%;
+        padding: 0;
+        border: 0;
+        cursor: pointer;
+        background:
+          radial-gradient(circle at 32% 24%, #ffffff 0%, #f7f9fb 58%, #e4eaf1 100%);
+        box-shadow:
+          0 14px 34px rgba(21, 39, 67, 0.18),
+          0 2px 6px rgba(21, 39, 67, 0.1),
+          inset 0 1px 1px rgba(255, 255, 255, 0.95),
+          inset 0 -3px 8px rgba(21, 39, 67, 0.08);
+        display: grid;
+        place-items: center;
+        color: var(--ink);
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .tracker-puck:hover { transform: scale(1.03); }
+      .tracker-puck:active { transform: scale(0.97); }
+
+      .puck-cap {
+        width: 4.9rem;
+        height: 4.9rem;
+        border-radius: 50%;
+        border: 1px solid rgba(21, 39, 67, 0.09);
+        background: radial-gradient(circle at 38% 30%, #ffffff 0%, #f1f4f8 100%);
+        display: grid;
+        place-items: center;
+        align-content: center;
+        gap: 0.14rem;
+      }
+      .puck-garment {
+        width: 1.45rem;
+        height: 1.45rem;
+        color: var(--ink);
+        transition: color 0.35s ease;
+      }
+      [data-state="lost"] .puck-garment { color: var(--signal-lost); }
+      .puck-num {
+        font-size: 1.05rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Tiny status badge on the corner of the physical puck */
+      .puck-badge {
+        position: absolute;
+        right: -0.15rem;
+        bottom: 0.1rem;
+        width: 1.85rem;
+        height: 1.85rem;
+        border-radius: 50%;
+        background: var(--white);
+        box-shadow: 0 3px 10px rgba(21, 39, 67, 0.18);
+        display: grid;
+        place-items: center;
+        color: var(--amber);
+        transition: color 0.35s ease;
+      }
+      [data-state="lost"] .puck-badge { color: var(--signal-lost); }
+      .puck-badge svg { width: 1rem; height: 1rem; }
+
+      /* Clean Apple-Maps-style floating pin callout above the puck */
+      .map-callout {
+        position: absolute;
+        bottom: calc(100% + 1.1rem);
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        padding: 0.42rem 0.85rem;
+        border-radius: 999px;
+        background: var(--white);
+        box-shadow: 0 8px 24px rgba(21, 39, 67, 0.14);
+        font-size: 0.86rem;
+        font-weight: 660;
+        color: var(--ink);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-variant-numeric: tabular-nums;
+      }
+      .callout-dot {
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 50%;
+        background: var(--amber);
+        flex: none;
+      }
+      [data-state="lost"] .callout-dot { background: var(--signal-lost); }
+
+      /* Editorial Find-My bottom-left sheet (no border under shadow, left-aligned, no kicker) */
+      .finder-sheet {
+        position: absolute;
+        left: max(var(--margin), calc((100% - 84rem) / 2));
+        bottom: clamp(1.5rem, 4.5vh, 3rem);
+        z-index: 2;
+        width: min(calc(100% - 2 * var(--margin)), 28.5rem);
+        background: var(--white);
+        border-radius: 14px;
+        box-shadow: 0 20px 54px rgba(21, 39, 67, 0.13), 0 2px 8px rgba(21, 39, 67, 0.06);
+        padding: clamp(1.5rem, 3vw, 2.15rem);
+      }
+      .finder-sheet h1 {
+        margin: 0;
+        font-size: clamp(1.65rem, 2.6vw, 2.15rem);
+        font-weight: 760;
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+        text-wrap: balance;
+      }
+      .sheet-lead {
+        margin: 0.75rem 0 0;
+        font-size: 0.98rem;
+        line-height: 1.58;
+        color: var(--muted);
+        text-wrap: pretty;
+      }
+
+      .sheet-status {
+        margin-block-start: 1.25rem;
+        padding-block-start: 1rem;
+        border-top: 1px solid var(--line);
+        display: grid;
+        gap: 0.35rem;
+        font-size: 0.88rem;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .sheet-status-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .sheet-status-row strong {
+        color: var(--ink);
+        font-weight: 640;
+        text-align: right;
+      }
+      .sheet-clue {
+        margin: 0.85rem 0 0;
+        font-size: 0.9rem;
+        color: var(--ink);
+        line-height: 1.48;
+      }
+      .sheet-clue:empty { display: none; }
+
+      .sheet-actions {
+        margin-block-start: 1.4rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.65rem 1rem;
+      }
+      .btn-ink {
+        display: inline-flex;
+        align-items: center;
+        min-block-size: 2.75rem;
+        padding: 0.65rem 1.2rem;
+        background: var(--ink);
+        color: var(--white);
+        font: inherit;
+        font-size: 0.95rem;
+        font-weight: 680;
+        text-decoration: none;
+        border: 0;
+        cursor: pointer;
+      }
+      .btn-ink:hover { background: var(--ink-deep); text-decoration: underline; }
+      .btn-quiet {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        min-block-size: 2.75rem;
+        padding: 0.45rem 0.2rem;
+        background: transparent;
+        border: 0;
+        color: var(--ink);
+        font: inherit;
+        font-size: 0.94rem;
+        font-weight: 620;
+        cursor: pointer;
+        text-decoration: underline;
+        text-underline-offset: 0.24em;
+      }
+      .btn-quiet:hover { text-decoration-thickness: 0.14em; }
+
+      /* Quiet map corner control (WCAG 2.2.2 pause control) */
+      .map-control {
+        position: absolute;
+        right: max(var(--margin), calc((100% - 84rem) / 2));
+        bottom: clamp(1.5rem, 4.5vh, 3rem);
+        z-index: 2;
+        min-block-size: 2.5rem;
+        padding: 0.45rem 0.95rem;
+        border-radius: 999px;
+        border: 0;
+        background: var(--white);
+        box-shadow: 0 6px 18px rgba(21, 39, 67, 0.12);
+        color: var(--muted);
+        font: inherit;
+        font-size: 0.84rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .map-control:hover { color: var(--ink); }
+
+      /* Opt-in smooth Find-My ripples (transform & opacity only) */
+      @media (prefers-reduced-motion: no-preference) {
+        [data-motion="running"][data-state="searching"] .signal-ring-1 {
+          animation: ripple 2.2s cubic-bezier(0.16, 0.72, 0.3, 1) infinite;
+        }
+        [data-motion="running"][data-state="searching"] .signal-ring-2 {
+          animation: ripple 2.2s cubic-bezier(0.16, 0.72, 0.3, 1) 0.72s infinite;
+        }
+        [data-motion="running"][data-state="searching"] .signal-ring-3 {
+          animation: ripple 2.2s cubic-bezier(0.16, 0.72, 0.3, 1) 1.44s infinite;
+        }
+        [data-motion="running"][data-state="lost"] .signal-ring-1 {
+          animation: ripple-lost 3.8s ease-out infinite;
+        }
+        [data-motion="running"][data-state="lost"] .tracker-puck {
+          animation: settle 0.55s cubic-bezier(0.22, 1, 0.36, 1) 1;
+        }
+      }
+
+      @keyframes ripple {
+        0% { transform: scale(0.75); opacity: 0.9; }
+        100% { transform: scale(3.15); opacity: 0; }
+      }
+      @keyframes ripple-lost {
+        0% { transform: scale(0.8); opacity: 0.55; }
+        100% { transform: scale(2.1); opacity: 0; }
+      }
+      @keyframes settle {
+        0% { transform: scale(1.05); }
+        45% { transform: scale(0.97); }
+        100% { transform: scale(1); }
+      }
+
+      @media (max-width: 56rem) {
+        .map-viewport {
+          display: grid;
+          grid-template-rows: minmax(18.5rem, 1fr) auto;
+          align-items: end;
+          padding-block-end: 1.25rem;
+        }
+        .tracker-anchor {
+          left: 50%;
+          top: 25%;
+        }
+        .finder-sheet {
+          position: relative;
+          left: auto;
+          bottom: auto;
+          margin-inline: auto;
+          width: calc(100% - 2 * var(--margin));
+        }
+        .map-control {
+          top: 1rem;
+          bottom: auto;
+          right: var(--margin);
+        }
+      }
+
+      @media (max-width: 48rem) {
+        .header-grid { grid-template-columns: 1fr auto; gap: 0.25rem 1rem; padding-block: 0.55rem; min-block-size: auto; }
+        .site-nav { grid-row: 2; grid-column: 1 / -1; flex-wrap: wrap; gap: 0.15rem 1.15rem; border-top: 1px solid var(--line); padding-block-start: 0.25rem; }
+        .site-nav a { font-size: 0.92rem; min-block-size: 2.5rem; }
+        .lang-btn { grid-row: 1; grid-column: 2; }
+      }
+    </style>
+  </head>
+  <body data-state="searching" data-motion="running">
+    <header class="site-header">
+      <div class="shell header-grid">
+        <a class="brand" id="brand-link" href="/">SIMROPA</a>
+        <nav class="site-nav" id="site-nav" aria-label="Principal">
+          <a id="nav-project" href="/proyecto/">Proyecto</a>
+          <a id="nav-publications" href="/publicaciones/">Publicaciones</a>
+          <a id="nav-team" href="/equipo/">Equipo</a>
+          <a id="nav-conpro" href="/conpro/">CON&amp;PRO</a>
+          <a id="nav-contact" href="/contacto/">Contacto</a>
+        </nav>
+        <button class="lang-btn" id="lang-toggle" type="button" lang="en">English</button>
+      </div>
+    </header>
+
+    <main class="map-viewport" id="map-viewport">
+      <!-- Clean daylight architectural map geometry -->
+      <svg class="cartography" viewBox="0 0 1440 840" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <!-- Subtle sea/coastal basin & green zones -->
+        <path d="M 980 0 L 1440 0 L 1440 840 L 1160 840 C 1110 680, 1080 540, 1130 410 C 1175 290, 1070 155, 980 0 Z" fill="var(--map-water)" />
+        <path d="M 0 560 C 140 530, 250 580, 320 660 L 210 840 L 0 840 Z" fill="var(--map-park)" />
+        <path d="M 650 85 C 745 70, 820 120, 810 190 C 795 250, 705 255, 645 215 Z" fill="var(--map-park)" />
+
+        <!-- Subtle topographic contours -->
+        <path d="M -40 240 C 210 215, 420 270, 610 190 C 780 120, 920 165, 1060 95" fill="none" stroke="rgba(81,96,117,0.08)" stroke-width="1" />
+        <path d="M -40 430 C 240 410, 480 490, 720 400 C 905 330, 1040 375, 1180 315" fill="none" stroke="rgba(81,96,117,0.075)" stroke-width="1" />
+        <path d="M 120 860 C 360 720, 620 755, 860 650 C 1015 585, 1120 620, 1280 560" fill="none" stroke="rgba(81,96,117,0.07)" stroke-width="1" />
+
+        <!-- Crisp minimalist road network (daylight print atlas style) -->
+        <g stroke="var(--map-minor)" stroke-width="2.2" fill="none" stroke-linecap="round">
+          <path d="M 90 -20 L 245 310 L 420 530 L 660 860" />
+          <path d="M 380 -20 L 470 280 L 640 450 L 940 860" />
+          <path d="M 760 -20 L 720 260 L 895 445 L 1160 640" />
+          <path d="M -20 160 L 310 190 L 620 140 L 1030 220" />
+          <path d="M -20 480 L 340 445 L 680 510 L 1090 420" />
+          <path d="M 180 680 L 540 610 L 910 665 L 1220 570" />
+        </g>
+
+        <!-- Major avenues -->
+        <g stroke="var(--map-road)" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M -30 330 C 230 310, 440 365, 670 305 C 860 255, 1020 285, 1240 195" />
+          <path d="M 520 -25 C 565 180, 620 340, 775 510 C 890 635, 975 730, 1055 865" />
+          <path d="M 140 865 C 295 660, 465 535, 665 445 C 845 365, 1015 395, 1210 355" />
+        </g>
+
+        <!-- Last-known garment trajectory ending at the tracker -->
+        <circle cx="318" cy="574" r="4.5" fill="var(--ink)" fill-opacity="0.48" />
+        <path class="trail-solid" d="M 318 574 C 440 500, 560 455, 682 415" />
+        <path class="trail-fade" d="M 682 415 C 770 385, 845 375, 907 370" />
+        <path class="trail-fade" d="M 907 370 C 1025 355, 1135 315, 1275 235" />
+
+        <!-- Subtle cartographic labels -->
+        <text class="map-label" x="332" y="592">GRANADA</text>
+        <text class="map-label-minor" x="332" y="608">37.1773° N, 3.5986° W</text>
+        <text class="map-label-minor" x="1175" y="218">?</text>
+      </svg>
+
+      <!-- Physical AirTag tracker on the map -->
+      <div class="tracker-anchor" id="tracker-anchor">
+        <div class="map-callout" id="map-callout" aria-hidden="true">
+          <span class="callout-dot"></span>
+          <span id="callout-text">Buscando señal…</span>
+        </div>
+
+        <div class="signal-ring signal-ring-1" aria-hidden="true"></div>
+        <div class="signal-ring signal-ring-2" aria-hidden="true"></div>
+        <div class="signal-ring signal-ring-3" aria-hidden="true"></div>
+
+        <div class="compass-orbit" id="compass-orbit" aria-hidden="true">
+          <span class="compass-tip"></span>
+        </div>
+
+        <button class="tracker-puck" id="tracker-puck" type="button" aria-label="Hacer sonar el rastreador">
+          <span class="puck-cap">
+            <svg class="puck-garment" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8.5 5.5 6 7 4 10l2.5 1.5L8 10v8.5h8V10l1.5 1.5L20 10l-2-3-2.5-1.5a3.5 3.5 0 0 1-7 0Z" />
+            </svg>
+            <span class="puck-num" id="puck-num">GPS</span>
+          </span>
+          <span class="puck-badge" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path id="badge-icon-path" d="M3.5 10.5a6.5 6.5 0 0 1 9 0M5.8 12.6a3.2 3.2 0 0 1 4.4 0" />
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      <!-- Editorial Find-My bottom-left sheet -->
+      <section class="finder-sheet" aria-labelledby="not-found-title">
+        <h1 id="not-found-title">Localizando página…</h1>
+        <p class="sheet-lead" id="sheet-lead">
+          El rastreador de esta ruta dejó de emitir señal y se desconoce su paradero actual.
+        </p>
+
+        <div class="sheet-status">
+          <div class="sheet-status-row">
+            <span id="label-state">Estado</span>
+            <strong id="val-state">Buscando señal…</strong>
+          </div>
+          <div class="sheet-status-row">
+            <span id="label-dist">Distancia</span>
+            <strong id="val-dist">18 m</strong>
+          </div>
+          <div class="sheet-status-row">
+            <span id="label-path">Ruta</span>
+            <strong id="val-path">/404</strong>
+          </div>
+        </div>
+
+        <p class="sheet-clue" id="sheet-clue" role="status" aria-live="polite"></p>
+
+        <div class="sheet-actions">
+          <a class="btn-ink" id="home-btn" href="/">Ir a la portada</a>
+          <button class="btn-quiet" id="retry-btn" type="button">Buscar señal</button>
+          <button class="btn-quiet" id="sound-btn" type="button">Hacer sonar</button>
+        </div>
+      </section>
+
+      <button class="map-control" id="motion-toggle" type="button">Pausar animación</button>
+    </main>
+
+    <script is:inline>
+      (() => {
+        const dict = {
+          es: {
+            docTitle: '404 · Sin señal | SIMROPA',
+            langSwitch: 'English',
+            langSwitchCode: 'en',
+            navLabel: 'Principal',
+            nav: { project: 'Proyecto', publications: 'Publicaciones', team: 'Equipo', contact: 'Contacto' },
+            routes: { home: '/', project: '/proyecto/', publications: '/publicaciones/', conpro: '/conpro/', team: '/equipo/', contact: '/contacto/' },
+            puckAria: 'Hacer sonar el rastreador',
+            calloutSearching: 'Buscando señal…',
+            calloutLost: '404 · Sin señal',
+            titleSearching: 'Buscando esta página…',
+            titleLost: 'No se encuentra esta página.',
+            leadLost: 'El rastreador de esta ruta dejó de emitir señal y se desconoce su paradero actual.',
+            labelState: 'Estado',
+            labelDist: 'Distancia',
+            labelPath: 'Ruta',
+            valSearching: 'Buscando señal…',
+            valLost: 'Sin conexión (404)',
+            homeBtn: 'Ir a la portada',
+            retryBtn: 'Buscar señal',
+            soundBtn: 'Hacer sonar',
+            pauseMotion: 'Pausar animación',
+            resumeMotion: 'Reanudar animación',
+            soundLog: 'Pitido enviado. El dispositivo no responde.',
+            clues: [
+              'Último registro: junto a un calcetín desemparejado.',
+              'Trayectoria interrumpida entre el contenedor textil y la planta de clasificación.',
+              'Última pista: fondo del armario, detrás de un abrigo de 2014.',
+              'Este enlace no supera el filtro de reutilización ni reciclaje.',
+              'Falsa alarma: era una camiseta de un congreso de 2016.',
+            ],
+          },
+          en: {
+            docTitle: '404 · No signal | SIMROPA',
+            langSwitch: 'Español',
+            langSwitchCode: 'es',
+            navLabel: 'Primary',
+            nav: { project: 'Project', publications: 'Publications', team: 'Team', contact: 'Contact' },
+            routes: { home: '/en/', project: '/en/project/', publications: '/en/publications/', conpro: '/en/conpro/', team: '/en/team/', contact: '/en/contact/' },
+            puckAria: 'Play sound on tracker',
+            calloutSearching: 'Searching…',
+            calloutLost: '404 · No signal',
+            titleSearching: 'Locating page…',
+            titleLost: 'Page not found.',
+            leadLost: 'The tracker for this route stopped broadcasting and its current whereabouts are unknown.',
+            labelState: 'Status',
+            labelDist: 'Distance',
+            labelPath: 'Path',
+            valSearching: 'Searching…',
+            valLost: 'No connection (404)',
+            homeBtn: 'Go to homepage',
+            retryBtn: 'Search again',
+            soundBtn: 'Play sound',
+            pauseMotion: 'Pause animation',
+            resumeMotion: 'Resume animation',
+            soundLog: 'Sound sent. No response from the tracker.',
+            clues: [
+              'Last seen next to an unmatched sock.',
+              'Route interrupted between the textile bin and the sorting plant.',
+              'Last clue: back of the wardrobe, behind a 2014 coat.',
+              'This link failed both reuse and recycling checks.',
+              'False alarm: just a 2016 conference T-shirt.',
+            ],
+          },
+        };
+
+        let lang = document.documentElement.dataset.lang === 'en' ? 'en' : 'es';
+        let clueIndex = 0;
+        let timers = [];
+        let paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const body = document.body;
+        const calloutText = document.getElementById('callout-text');
+        const titleEl = document.getElementById('not-found-title');
+        const leadEl = document.getElementById('sheet-lead');
+        const valState = document.getElementById('val-state');
+        const valDist = document.getElementById('val-dist');
+        const valPath = document.getElementById('val-path');
+        const puckNum = document.getElementById('puck-num');
+        const badgePath = document.getElementById('badge-icon-path');
+        const clueEl = document.getElementById('sheet-clue');
+        const compassOrbit = document.getElementById('compass-orbit');
+        const langToggle = document.getElementById('lang-toggle');
+        const motionToggle = document.getElementById('motion-toggle');
+        const retryBtn = document.getElementById('retry-btn');
+        const soundBtn = document.getElementById('sound-btn');
+        const puckBtn = document.getElementById('tracker-puck');
+
+        const rawPath = window.location.pathname || '/404';
+        valPath.textContent = rawPath.length > 28 ? rawPath.slice(0, 25) + '…' : rawPath;
+
+        const ICON_SIGNAL = 'M3.5 10.5a6.5 6.5 0 0 1 9 0M5.8 12.6a3.2 3.2 0 0 1 4.4 0';
+        const ICON_LOST = 'M4 4l8 8M12 4l-8 8';
+
+        function clearTimers() {
+          timers.forEach(clearTimeout);
+          timers = [];
+        }
+
+        function syncMotion() {
+          const t = dict[lang];
+          body.dataset.motion = paused ? 'paused' : 'running';
+          motionToggle.textContent = paused ? t.resumeMotion : t.pauseMotion;
+        }
+
+        function syncLanguage() {
+          const t = dict[lang];
+          document.documentElement.lang = lang;
+          document.documentElement.dataset.lang = lang;
+          document.title = t.docTitle;
+
+          langToggle.textContent = t.langSwitch;
+          langToggle.setAttribute('lang', t.langSwitchCode);
+          document.getElementById('site-nav').setAttribute('aria-label', t.navLabel);
+
+          document.getElementById('brand-link').setAttribute('href', t.routes.home);
+          document.getElementById('home-btn').setAttribute('href', t.routes.home);
+          document.getElementById('nav-project').setAttribute('href', t.routes.project);
+          document.getElementById('nav-publications').setAttribute('href', t.routes.publications);
+          document.getElementById('nav-conpro').setAttribute('href', t.routes.conpro);
+          document.getElementById('nav-team').setAttribute('href', t.routes.team);
+          document.getElementById('nav-contact').setAttribute('href', t.routes.contact);
+
+          document.getElementById('nav-project').textContent = t.nav.project;
+          document.getElementById('nav-publications').textContent = t.nav.publications;
+          document.getElementById('nav-team').textContent = t.nav.team;
+          document.getElementById('nav-contact').textContent = t.nav.contact;
+          puckBtn.setAttribute('aria-label', t.puckAria);
+
+          document.getElementById('label-state').textContent = t.labelState;
+          document.getElementById('label-dist').textContent = t.labelDist;
+          document.getElementById('label-path').textContent = t.labelPath;
+          document.getElementById('home-btn').textContent = t.homeBtn;
+          retryBtn.textContent = t.retryBtn;
+          soundBtn.textContent = t.soundBtn;
+          leadEl.textContent = t.leadLost;
+
+          if (body.dataset.state === 'searching') {
+            calloutText.textContent = t.calloutSearching;
+            titleEl.textContent = t.titleSearching;
+            valState.textContent = t.valSearching;
+          } else {
+            calloutText.textContent = t.calloutLost;
+            titleEl.textContent = t.titleLost;
+            valState.textContent = t.valLost;
+            if (clueIndex > 0) {
+              clueEl.textContent = t.clues[(clueIndex - 1) % t.clues.length];
+            }
+          }
+          syncMotion();
+        }
+
+        function runSearch(showClue) {
+          clearTimers();
+          const t = dict[lang];
+
+          if (paused) {
+            body.dataset.state = 'lost';
+            calloutText.textContent = t.calloutLost;
+            titleEl.textContent = t.titleLost;
+            valState.textContent = t.valLost;
+            valDist.textContent = '—';
+            puckNum.textContent = '404';
+            badgePath.setAttribute('d', ICON_LOST);
+            if (showClue) {
+              clueEl.textContent = t.clues[clueIndex % t.clues.length];
+              clueIndex += 1;
+            }
+            return;
+          }
+
+          body.dataset.state = 'searching';
+          calloutText.textContent = t.calloutSearching;
+          titleEl.textContent = t.titleSearching;
+          valState.textContent = t.valSearching;
+          puckNum.textContent = 'GPS';
+          badgePath.setAttribute('d', ICON_SIGNAL);
+          clueEl.textContent = '';
+
+          const steps = [
+            { ms: 0, dist: '18 m', deg: 42 },
+            { ms: 460, dist: '240 m', deg: 128 },
+            { ms: 960, dist: '4,8 km', deg: 215 },
+            { ms: 1520, dist: '610 km', deg: 76 },
+          ];
+          steps.forEach((s) => {
+            timers.push(setTimeout(() => {
+              valDist.textContent = s.dist;
+              compassOrbit.style.setProperty('--bearing', s.deg + 'deg');
+            }, s.ms));
+          });
+
+          timers.push(setTimeout(() => {
+            const cur = dict[lang];
+            body.dataset.state = 'lost';
+            calloutText.textContent = cur.calloutLost;
+            titleEl.textContent = cur.titleLost;
+            valState.textContent = cur.valLost;
+            valDist.textContent = '—';
+            puckNum.textContent = '404';
+            badgePath.setAttribute('d', ICON_LOST);
+            if (showClue) {
+              clueEl.textContent = cur.clues[clueIndex % cur.clues.length];
+              clueIndex += 1;
+            }
+          }, 2150));
+        }
+
+        function chirp() {
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            const ctx = new Ctx();
+            const now = ctx.currentTime;
+            [1174.66, 1567.98, 1396.91].forEach((freq, i) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, now + i * 0.11);
+              gain.gain.setValueAtTime(0.001, now + i * 0.11);
+              gain.gain.exponentialRampToValueAtTime(0.07, now + i * 0.11 + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.11 + 0.095);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now + i * 0.11);
+              osc.stop(now + i * 0.11 + 0.1);
+            });
+            setTimeout(() => ctx.close(), 600);
+          } catch {}
+        }
+
+        document.getElementById('map-viewport').addEventListener('pointermove', (e) => {
+          if (paused) return;
+          const rect = document.getElementById('tracker-anchor').getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const deg = Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI) + 90;
+          compassOrbit.style.setProperty('--bearing', Math.round(deg) + 'deg');
+        }, { passive: true });
+
+        langToggle.addEventListener('click', () => {
+          lang = lang === 'es' ? 'en' : 'es';
+          syncLanguage();
+        });
+
+        motionToggle.addEventListener('click', () => {
+          paused = !paused;
+          syncMotion();
+        });
+
+        retryBtn.addEventListener('click', () => runSearch(true));
+
+        function triggerSound() {
+          chirp();
+          clueEl.textContent = dict[lang].soundLog;
+        }
+        soundBtn.addEventListener('click', triggerSound);
+        puckBtn.addEventListener('click', triggerSound);
+
+        syncLanguage();
+        runSearch(false);
+      })();
+    </script>
+  </body>
+</html>

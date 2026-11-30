@@ -1,0 +1,113 @@
+---
+import archivoFont from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url';
+import siteStyles from '../styles/site.css?url';
+import ExternalLink from './ExternalLink.astro';
+import { copy } from '../content';
+import { grant, href, projectTitle, sources, type Language, type Section } from '../project';
+
+interface Props {
+  lang: Language;
+  section?: Section;
+  title: string;
+  description: string;
+  slug?: string;
+  notFound?: boolean;
+}
+
+const { lang, section = 'home', title, description, slug, notFound = false } = Astro.props;
+const c = copy[lang];
+const other = lang === 'es' ? 'en' : 'es';
+const navigation = ['project', 'publications', 'team', 'conpro', 'contact'] as const;
+const urlFor = (locale: Language) => new URL(href(locale, section, slug), Astro.site).href;
+const siteName = section === 'home' && title === 'SIMROPA' ? 'SIMROPA | ' + (lang === 'es' ? 'Ropa usada y economía circular' : 'Used clothing and the circular economy') : title + ' | SIMROPA';
+const isHome = section === 'home' && title === 'SIMROPA';
+const structured = isHome ? {
+  '@context': 'https://schema.org',
+  '@type': 'ResearchProject',
+  name: 'SIMROPA',
+  alternateName: projectTitle,
+  identifier: grant,
+  url: urlFor(lang),
+  description,
+  parentOrganization: { '@type': 'CollegeOrUniversity', name: c.institution, url: 'https://www.ugr.es/' },
+  sameAs: [sources.project(lang), sources.instagram, sources.youtube, sources.zenodo, sources.digibug, sources.github],
+} : undefined;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#152743" />
+    <link rel="preload" href={archivoFont} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="stylesheet" href={siteStyles} />
+    <style is:inline set:html={`
+      @font-face {
+        font-family: 'Archivo Variable';
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: optional;
+        src: url('${archivoFont}') format('woff2');
+      }
+    `} />
+    <title>{siteName}</title>
+    <meta name="description" content={description} />
+    {notFound ? <meta name="robots" content="noindex" /> : <>
+    <link rel="canonical" href={urlFor(lang)} />
+    <link rel="alternate" hreflang="es" href={urlFor('es')} />
+    <link rel="alternate" hreflang="en" href={urlFor('en')} />
+    <link rel="alternate" hreflang="x-default" href={urlFor('es')} />
+    </>}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SIMROPA" />
+    <meta property="og:title" content={siteName} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={urlFor(lang)} />
+    <meta property="og:image" content={new URL('/og-simropa.jpg', Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={c.homePhotoAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={siteName} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL('/og-simropa.jpg', Astro.site).href} />
+    {structured && <script type="application/ld+json" set:html={JSON.stringify(structured)} />}
+  </head>
+  <body>
+    <span id="opens-in-new-tab" hidden>{c.newTab}</span>
+    <a class="skip-link" href="#contenido">{c.skip}</a>
+    <header class="site-header">
+      <div class="shell header-grid">
+        <a class="brand" href={href(lang, 'home')} aria-label={'SIMROPA · ' + c.nav.home}>SIMROPA</a>
+        <nav class="site-nav" aria-label={c.navigation}>
+          {navigation.map((item) => (
+            <a href={href(lang, item)} aria-current={section === item ? (slug ? 'true' : 'page') : undefined}>{c.nav[item]}</a>
+          ))}
+        </nav>
+        <a class="language" href={href(other, section, slug)} hreflang={other} lang={other}>{other === 'en' ? 'English' : 'Español'}</a>
+      </div>
+    </header>
+    <main id="contenido" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="shell footer-grid">
+        <div>
+          <p class="footer-name">SIMROPA</p>
+          <p>{c.institution} <span class="meta-divider">/</span> <span class="grant-code">{grant}</span></p>
+          <nav class="footer-channels" aria-label={c.footerChannelsLabel}>
+            <ExternalLink href={sources.github} platform="github">GitHub</ExternalLink>
+            <ExternalLink href={sources.zenodo} platform="zenodo">Zenodo</ExternalLink>
+            <ExternalLink href={sources.digibug} platform="digibug">DIGIBUG</ExternalLink>
+            <ExternalLink href={sources.instagram} platform="instagram">Instagram</ExternalLink>
+            <ExternalLink href={sources.youtube} platform="youtube">YouTube</ExternalLink>
+          </nav>
+        </div>
+        <div class="funding">
+          <ExternalLink href={sources.aei}><img loading="lazy" src="/financiacion-aei.webp" width="1500" height="291" alt={c.fundingAlt} /></ExternalLink>
+          <p>{c.funding} <ExternalLink href={sources.fundingDoi}>10.13039/501100011033</ExternalLink></p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,71 @@
+---
+import ExternalLink from './ExternalLink.astro';
+import { copy } from '../content';
+import { href, projectTitle, sources, type Language, type Platform } from '../project';
+
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const c = copy[lang];
+const fullTitle = lang === 'es' ? projectTitle : 'What comes after mass clothing consumption? Circular economy in the fashion industry through citizen science';
+const questionEnd = fullTitle.indexOf('?') + 1;
+
+const repositoryLinks: { url: string; platform: Platform; name: string; detail: string; handle?: string }[] = [
+  { url: sources.github, platform: 'github', ...c.channels.github },
+  { url: sources.zenodo, platform: 'zenodo', ...c.channels.zenodo },
+  { url: sources.digibug, platform: 'digibug', ...c.channels.digibug },
+];
+
+const socialLinks: { url: string; platform: Platform; name: string; detail: string; handle?: string }[] = [
+  { url: sources.instagram, platform: 'instagram', ...c.channels.instagram },
+  { url: sources.youtube, platform: 'youtube', ...c.channels.youtube },
+];
+---
+<section class="home-intro">
+  <div class="shell home-intro-grid">
+    <div class="home-title">
+      <h1>
+        {fullTitle.slice(0, questionEnd)}
+        <span>{fullTitle.slice(questionEnd).trim()}</span>
+      </h1>
+      <div class="home-actions">
+        <a class="button button-ink" href={href(lang, 'project')}>{c.homeCta}</a>
+      </div>
+    </div>
+    <div class="home-image">
+      <img src="/intercambio-ropa.webp" srcset="/intercambio-ropa-720.webp 720w, /intercambio-ropa.webp 1440w" sizes="(max-width: 46rem) 91vw, 43vw" alt={c.homePhotoAlt} width="1440" height="960" fetchpriority="high" />
+    </div>
+  </div>
+</section>
+
+<section class="home-directory">
+  <div class="shell home-directory-grid">
+    <div class="channel-group">
+      <h2>{c.homeGroups.repositories}</h2>
+      <ul class="channel-list" role="list">
+        {repositoryLinks.map((item) => (
+          <li>
+            <div class="channel-head">
+              <ExternalLink href={item.url} platform={item.platform}>{item.name}</ExternalLink>
+              {item.handle && <span class="channel-handle">{item.handle}</span>}
+            </div>
+            <p>{item.detail}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="channel-group">
+      <h2>{c.homeGroups.social}</h2>
+      <ul class="channel-list" role="list">
+        {socialLinks.map((item) => (
+          <li>
+            <div class="channel-head">
+              <ExternalLink href={item.url} platform={item.platform}>{item.name}</ExternalLink>
+              {item.handle && <span class="channel-handle">{item.handle}</span>}
+            </div>
+            <p>{item.detail}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>

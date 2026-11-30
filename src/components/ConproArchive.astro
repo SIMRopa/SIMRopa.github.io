@@ -1,0 +1,159 @@
+---
+import ExternalLink from './ExternalLink.astro';
+import {
+  conproArchiveUrl,
+  conproArticles,
+  conproBooks,
+  conproCopy,
+  conproProjects,
+  conproTeam,
+  sej129Url,
+} from '../conpro';
+import type { Language } from '../project';
+
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const t = conproCopy[lang];
+---
+<div class="shell section-block project-grid">
+  <aside class="project-aside">
+    <nav class="chapter-nav" aria-label={t.navLabel}>
+      <a href="#linea">{t.sections.line}</a>
+      <a href="#proyectos">{t.sections.projects}</a>
+      <a href="#equipo-conpro">{t.sections.team}</a>
+      <a href="#libros">{t.sections.books}</a>
+      <a href="#articulos">{t.sections.articles}</a>
+    </nav>
+  </aside>
+
+  <div class="conpro-body">
+    <p class="conpro-archive-note">
+      {t.archiveNoticeText}{' '}
+      <ExternalLink href={conproArchiveUrl}>{t.archiveLink}</ExternalLink>
+    </p>
+
+    <section id="linea" class="project-section">
+      <h2>{t.lineHeading}</h2>
+      {t.lineParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+
+      <div class="conpro-bbva">
+        <img
+          src="/conpro/fundacion-bbva.webp"
+          width="500"
+          height="158"
+          alt={t.bbvaAlt}
+          loading="lazy"
+        />
+        <p>{t.bbvaText}</p>
+      </div>
+    </section>
+
+    <section id="proyectos" class="project-section">
+      <h2>{t.sections.projects}</h2>
+      <ol class="conpro-projects">
+        {conproProjects.map((item) => (
+          <li>
+            <div class="conpro-project-meta">
+              <span>{item.year}</span>
+              {item.code && <span>{item.code}</span>}
+            </div>
+            <h3 lang={item.lang}>{item.title}</h3>
+            <p>{item.summary[lang]}</p>
+            {item.url && (
+              <p class="conpro-inline-action">
+                <ExternalLink href={item.url}>{t.projectLink}</ExternalLink>
+              </p>
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section id="equipo-conpro" class="project-section">
+      <h2>{t.sections.team}</h2>
+      <p>
+        {t.teamIntroPrefix}<ExternalLink href={sej129Url}>{t.teamIntroGroup}</ExternalLink>{t.teamIntroSuffix}
+      </p>
+      <ul class="conpro-team" role="list">
+        {conproTeam.map((member) => (
+          <li>
+            <div class="conpro-member-photo">
+              <img
+                src={member.photo.src}
+                width={member.photo.width}
+                height={member.photo.height}
+                alt={member.name}
+                loading="lazy"
+              />
+            </div>
+            <div class="conpro-member-info">
+              <div class="conpro-member-head">
+                <h3>{member.name}</h3>
+                <span class="conpro-member-affil">{member.affiliation[lang]}</span>
+              </div>
+              <p class="conpro-member-bio">{member.bio[lang]}</p>
+              {(member.email || member.orcid || member.web || member.cvUrl) && (
+                <div class="conpro-member-links">
+                  {member.email && <a href={'mailto:' + member.email}>{member.email}</a>}
+                  {member.orcid && (
+                    <ExternalLink href={'https://orcid.org/' + member.orcid} platform="orcid">
+                      {t.links.orcid}
+                    </ExternalLink>
+                  )}
+                  {member.web && <ExternalLink href={member.web}>{t.links.web}</ExternalLink>}
+                  {member.cvUrl && <ExternalLink href={member.cvUrl}>{t.links.cv}</ExternalLink>}
+                </div>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="libros" class="project-section">
+      <h2>{t.sections.books}</h2>
+      <ul class="conpro-books" role="list">
+        {conproBooks.map((book) => (
+          <li>
+            <div class:list={['conpro-book-cover', !book.cover && 'conpro-book-monograph']} aria-hidden="true">
+              {book.cover ? (
+                <img
+                  src={book.cover.src}
+                  width={book.cover.width}
+                  height={book.cover.height}
+                  alt=""
+                  loading="lazy"
+                />
+              ) : (
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v18H7.5A2.5 2.5 0 0 0 5 22V4.5Z" />
+                  <path d="M5 19.5A2.5 2.5 0 0 1 7.5 17H19" />
+                </svg>
+              )}
+            </div>
+            <div class="conpro-book-info">
+              <h3 lang={book.lang}>
+                <ExternalLink href={book.url}>{book.title}</ExternalLink>
+              </h3>
+              <p>{book.publisher}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="articulos" class="project-section">
+      <h2>{t.sections.articles}</h2>
+      <ul class="conpro-articles" role="list">
+        {conproArticles.map((article) => (
+          <li>
+            <h3 lang={article.lang}>
+              <ExternalLink href={article.url}>{article.title}</ExternalLink>
+            </h3>
+            <p>{article.journal}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,46 @@
+---
+import ExternalLink from './ExternalLink.astro';
+import type { Language } from '../project';
+import { publicationGroups, publicationsCopy } from '../publications';
+
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const t = publicationsCopy[lang];
+---
+<div class="shell section-block pub-directory">
+  {publicationGroups.map((group) => (
+    <section id={group.id} class="pub-group">
+      <h2>{group.heading[lang]}</h2>
+      <ul class="pub-entries" role="list">
+        {group.items.map((item) => {
+          const itemTitle = typeof item.title === 'string' ? item.title : item.title[lang];
+          const itemLang = typeof item.lang === 'string' ? item.lang : item.lang[lang];
+          const venueRest = item.venueRest?.[lang];
+          return (
+            <li id={item.id} class="pub-entry">
+              <div class="pub-stamp">
+                <span class="pub-year">{item.year}</span>
+                <span class:list={['pub-badge', `pub-badge-${item.type}`]}>{t.types[item.type]}</span>
+              </div>
+              <div class="pub-detail">
+                <h3 lang={itemLang}>{itemTitle}</h3>
+                <p class="pub-authors">{item.authors[lang]}</p>
+                {(item.venueItalic || venueRest) && (
+                  <p class="pub-venue">
+                    {item.venuePrefix?.[lang]}{item.venueItalic && <em>{item.venueItalic}</em>}{venueRest}
+                  </p>
+                )}
+                {item.summary && <p class="pub-summary">{item.summary[lang]}</p>}
+                <div class="pub-actions">
+                  {item.links.map((link) => (
+                    <ExternalLink href={link.url} platform={link.platform}>{link.label[lang]}</ExternalLink>
+                  ))}
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))}
+</div>
