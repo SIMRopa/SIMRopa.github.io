@@ -7,7 +7,7 @@ import PublicationsList from '../components/PublicationsList.astro';
 import { conproCopy } from '../conpro';
 import { publicationsCopy } from '../publications';
 import { copy } from '../content';
-import { grant, href, routes, sources, team, type Language, type Person, type Section } from '../project';
+import { grant, href, routes, sources, team, teamRoles, type Language, type Person, type Section } from '../project';
 
 export function getStaticPaths() {
   return (Object.keys(routes) as Language[]).flatMap((lang) => [
@@ -148,9 +148,10 @@ const description = person ? `${person.name} · ${personRole} · SIMROPA · ${gr
       {section === 'conpro' && <ConproArchive {lang} />}
 
       {section === 'team' && (person ? (
-        (person.period || person.orcid) && (
+        (person.affiliation || person.period || person.orcid) && (
           <section class="shell section-block">
             <dl class="person-data">
+              {person.affiliation && <div><dt>{c.affiliation}</dt><dd>{person.affiliation[lang]}</dd></div>}
               {person.period && <div><dt>{c.period}</dt><dd>{person.period}</dd></div>}
               {person.orcid && <div><dt>ORCID</dt><dd><ExternalLink href={'https://orcid.org/' + person.orcid} platform="orcid">{person.orcid}</ExternalLink></dd></div>}
             </dl>
@@ -158,12 +159,15 @@ const description = person ? `${person.name} · ${personRole} · SIMROPA · ${gr
         )
       ) : (
         <div class="shell section-block team-directory">
-          {(['lead', 'member', 'former'] as const).map((role) => (
+          {teamRoles.map((role) => (
             <section class="team-group">
               <h2>{c.groups[role]}</h2>
               <ul role="list">
                 {team.filter((entry) => entry.role === role).map((entry) => (
-                  <li><a href={href(lang, 'team', entry.slug)}>{entry.name}</a>{entry.period && <span>{entry.period}</span>}</li>
+                  <li>
+                    <a href={href(lang, 'team', entry.slug)}>{entry.name}</a>
+                    {entry.affiliation && <span>{entry.affiliation[lang]}</span>}
+                  </li>
                 ))}
               </ul>
             </section>

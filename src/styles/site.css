@@ -348,9 +348,9 @@ h3 { font-size: clamp(1.15rem, 1.8vw, 1.45rem); font-weight: 700; }
 .team-group { display: grid; grid-template-columns: 1fr 2fr; gap: 1.4rem 3rem; }
 .team-group h2 { font-size: clamp(1.6rem, 3vw, 2.6rem); text-wrap: pretty; }
 .team-group ul { margin: 0; padding: 0; list-style: none; }
-.team-group li { border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; padding: .8rem 0; font-size: clamp(1.1rem, 1.7vw, 1.3rem); }
+.team-group li { border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem 1.25rem; padding: .85rem 0; font-size: clamp(1.08rem, 1.65vw, 1.26rem); }
 .team-group li:last-child { border-bottom: 1px solid var(--line); }
-.team-group li span { color: var(--muted); }
+.team-group li span { color: var(--muted); font-size: .95rem; }
 .person-header { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(1.5rem, 3.5vw, 2.75rem); align-items: center; }
 .person-heading h1 { font-size: clamp(2.2rem, 5vw, 4.1rem); max-width: 22ch; }
 .person-heading p { margin-block-start: .65rem; }
