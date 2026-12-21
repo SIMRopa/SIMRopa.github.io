@@ -19,7 +19,6 @@ export const copy = {
     homeCta: 'Información del proyecto',
     brandLabel: 'SIMROPA, ir al inicio',
     ogImageAlt: 'Fotograma del vídeo «Recuperar el poder sobre lo que vestimos»: manos bordando una flor sobre tela vaquera, con el logotipo de SIMROPA.',
-    homeDirectoryHeading: 'Repositorios y redes',
     home: {
       videoTitle: 'Recuperar el poder sobre lo que vestimos',
       videoPlay: 'Reproducir el vídeo',
@@ -43,7 +42,6 @@ export const copy = {
     },
     period: 'Periodo',
     projectHeading: 'El proyecto',
-    projectNavLabel: 'Secciones del proyecto',
     // Página Proyecto: versión breve con frases del resumen publicado por la AEI.
     aei: {
       startTitle: 'Punto de partida',
@@ -101,6 +99,24 @@ export const copy = {
     fundingAlt: 'Ministerio de Ciencia, Innovación y Universidades. Cofinanciado por la Unión Europea. Agencia Estatal de Investigación.',
     notFound: 'No encontramos esa página.',
     homeLink: 'Ir a la portada',
+    // Página 404: el rastreador GPS que sigue la ropa ha perdido la señal de esta página.
+    lost: {
+      title: 'Sin señal (error 404)',
+      lead: 'El rastreador de esta ruta dejó de emitir señal y se desconoce su paradero actual. Puede que el enlace sea antiguo o que la dirección tenga una errata.',
+      path: 'Dirección:',
+      search: 'Buscar señal',
+      sound: 'Hacer sonar el rastreador',
+      searching: 'Buscando señal…',
+      signal: 'Sin señal',
+      soundSent: 'Pitido enviado. El rastreador no responde.',
+      clues: [
+        'Último registro: junto a un calcetín desemparejado.',
+        'Trayectoria interrumpida entre el contenedor textil y la planta de clasificación.',
+        'Última pista: fondo del armario, detrás de un abrigo de 2014.',
+        'Este enlace no supera el filtro de reutilización ni reciclaje.',
+        'Falsa alarma: era una camiseta de un congreso de 2016.',
+      ],
+    },
   },
   en: {
     institution: 'University of Granada',
@@ -121,7 +137,6 @@ export const copy = {
     homeCta: 'Project overview',
     brandLabel: 'SIMROPA, go to the home page',
     ogImageAlt: 'Still from the video “Recuperar el poder sobre lo que vestimos”: hands embroidering a flower on denim, with the SIMROPA logo.',
-    homeDirectoryHeading: 'Repositories and channels',
     home: {
       videoTitle: 'Reclaiming power over what we wear',
       videoPlay: 'Play the video',
@@ -145,7 +160,6 @@ export const copy = {
     },
     period: 'Project period',
     projectHeading: 'The project',
-    projectNavLabel: 'Project sections',
     aei: {
       startTitle: 'Starting point',
       start: [
@@ -200,5 +214,22 @@ export const copy = {
     fundingAlt: 'Spanish Ministry of Science, Innovation and Universities. Co-funded by the European Union. State Research Agency.',
     notFound: 'We could not find that page.',
     homeLink: 'Go to the homepage',
+    lost: {
+      title: 'No signal (error 404)',
+      lead: 'The tracker for this route stopped broadcasting and its current whereabouts are unknown. The link may be old, or the address may contain a typo.',
+      path: 'Address:',
+      search: 'Search for signal',
+      sound: 'Play a sound on the tracker',
+      searching: 'Searching for signal…',
+      signal: 'No signal',
+      soundSent: 'Sound sent. No response from the tracker.',
+      clues: [
+        'Last seen next to an unmatched sock.',
+        'Route interrupted between the textile bin and the sorting plant.',
+        'Last clue: back of the wardrobe, behind a 2014 coat.',
+        'This link failed both reuse and recycling checks.',
+        'False alarm: just a 2016 conference T-shirt.',
+      ],
+    },
   },
 };

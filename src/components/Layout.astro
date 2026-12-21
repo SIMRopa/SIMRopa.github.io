@@ -1,11 +1,9 @@
 ---
 import archivoFont from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url';
-import Wordmark from './Wordmark.astro';
+import SiteHeader from './SiteHeader.astro';
+import SiteFooter from './SiteFooter.astro';
 import siteStyles from '../styles/site.css?url';
-import FundingNotice from './FundingNotice.astro';
-import ExternalLink from './ExternalLink.astro';
 import { copy } from '../content';
-import { hasNews } from '../news';
 import { grant, href, projectTitle, sources, type Language, type Section } from '../project';
 
 interface Props {
@@ -20,19 +18,18 @@ interface Props {
 
 const { lang, section = 'home', title, description, slug, notFound = false, structuredData } = Astro.props;
 const c = copy[lang];
-// «Noticias» solo aparece en el menú cuando hay al menos una noticia.
-const navigation = (['project', 'publications', 'news', 'team', 'conpro', 'contact'] as const).filter((item) => item !== 'news' || hasNews);
 // Aviso de idioma: se ofrece la otra versión cuando el navegador no pide el idioma de la página.
 const other = lang === 'es' ? 'en' : 'es';
 const languageHint = {
   en: { text: 'This page is also available in English.', link: 'Read in English', close: 'Close' },
   es: { text: 'Esta página también está disponible en español.', link: 'Leer en español', close: 'Cerrar' },
 }[other];
-// En la cabecera, «Inicio» abre el menú y «Contacto» lo cierra, como un enlace más.
-const mainNav = (['home', ...navigation] as const);
 const urlFor = (locale: Language) => new URL(href(locale, section, slug), Astro.site).href;
-const siteName = section === 'home' && title === 'SIMROPA' ? 'SIMROPA | ' + (lang === 'es' ? 'Ropa usada y economía circular' : 'Used clothing and the circular economy') : title + ' | SIMROPA';
-const isHome = section === 'home' && title === 'SIMROPA';
+const isHome = section === 'home' && !notFound;
+const siteName = isHome ? 'SIMROPA | ' + (lang === 'es' ? 'Ropa usada y economía circular' : 'Used clothing and the circular economy') : title + ' | SIMROPA';
+const current = section === 'home' && !isHome ? undefined : section;
+// La 404 es un solo archivo para toda la web: lleva cabecera y pie en los dos idiomas y muestra los que toquen.
+const shells: Language[] = notFound ? ['es', 'en'] : [lang];
 // Portada: WebSite le dice a Google el nombre del sitio («SIMROPA») que muestra encima de cada resultado;
 // ResearchProject describe el proyecto, con su logotipo, financiación e institución.
 const siteRoot = new URL(href(lang, 'home'), Astro.site).href;
@@ -87,6 +84,8 @@ const structured = isHome ? {
     </>}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="SIMROPA" />
+    <meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_GB'} />
+    <meta property="og:locale:alternate" content={lang === 'es' ? 'en_GB' : 'es_ES'} />
     <meta property="og:title" content={siteName} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={urlFor(lang)} />
@@ -99,91 +98,16 @@ const structured = isHome ? {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={new URL('/og-simropa.jpg', Astro.site).href} />
     {structured && <script type="application/ld+json" set:html={JSON.stringify(structured)} />}
+    <slot name="head" />
   </head>
   <body>
     <span id="opens-in-new-tab" hidden>{c.newTab}</span>
     <a class="skip-link" href="#contenido">{c.skip}</a>
-    <header class="site-header">
-      <div class="shell header-bar">
-        <a class="brand" href={href(lang, 'home')} aria-label={c.brandLabel}><Wordmark /></a>
-        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-open={c.menuOpen} data-close={c.menuClose} hidden>
-          <span class="menu-toggle-label">{c.menuOpen}</span>
-          <span class="menu-icon" aria-hidden="true"></span>
-        </button>
-        <nav class="site-nav" id="site-nav" aria-label={c.navigation}>
-          <ul class="nav-list" role="list">
-            {mainNav.map((item, index) => (
-              <li style={`--i: ${index}`}><a class="nav-link" href={href(lang, item)} aria-current={section === item && (item !== 'home' || isHome) ? (slug ? 'true' : 'page') : undefined}>{c.nav[item]}</a></li>
-            ))}
-          </ul>
-          <div class="nav-aside">
-            {/* Un solo enlace con el nombre del otro idioma escrito en ese idioma: se entiende sin saber qué es «ES» o «EN» */}
-            <a class="lang-switch" href={href(other, section, slug)} hreflang={other} lang={other}>
-              <svg class="lang-switch-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.75 5.6 3.75 9S14.5 18.4 12 21c-2.5-2.6-3.75-5.6-3.75-9S9.5 5.6 12 3z" /></svg>
-              <span>{c.languageNames[other]}</span>
-            </a>
-          </div>
-        </nav>
-      </div>
-      <script is:inline>
-        (() => {
-          const header = document.currentScript.closest('.site-header');
-          const button = header.querySelector('.menu-toggle');
-          const nav = header.querySelector('.site-nav');
-          const label = button.querySelector('.menu-toggle-label');
-          const compact = matchMedia('(max-width: 60rem)');
-          header.classList.add('is-enhanced');
-          button.hidden = false;
-          const setOpen = (open, returnFocus) => {
-            header.classList.toggle('is-open', open);
-            document.documentElement.classList.toggle('menu-open', open);
-            button.setAttribute('aria-expanded', String(open));
-            label.textContent = open ? button.dataset.close : button.dataset.open;
-            for (const el of document.querySelectorAll('body > main, body > footer, body > .skip-link')) el.inert = open;
-            if (open) nav.querySelector('a, [aria-current]')?.focus?.();
-            else if (returnFocus) button.focus();
-          };
-          button.addEventListener('click', () => setOpen(!header.classList.contains('is-open'), false));
-          header.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && header.classList.contains('is-open')) setOpen(false, true);
-          });
-          nav.addEventListener('click', (event) => { if (event.target.closest('a')) setOpen(false, false); });
-          compact.addEventListener('change', (event) => { if (!event.matches) setOpen(false, false); });
-          const onScroll = () => header.classList.toggle('is-scrolled', scrollY > 2);
-          addEventListener('scroll', onScroll, { passive: true });
-          onScroll();
-        })();
-      </script>
-    </header>
+    {shells.map((shell) => <SiteHeader lang={shell} current={current} section={section} slug={slug} only={notFound ? shell : undefined} />)}
     <main id="contenido" tabindex="-1">
       <slot />
     </main>
-    <footer class="site-footer">
-      <div class="shell footer-grid">
-        <div class="footer-about">
-          <a class="footer-brand" href={href(lang, 'home')} aria-label={c.brandLabel}><Wordmark size="lg" /></a>
-          <p class="footer-title">{lang === 'es' ? projectTitle : c.home.footerTitle}</p>
-          <p class="footer-meta">{c.institution}<br /><span class="grant-code">{grant}</span></p>
-        </div>
-        <nav class="footer-nav" aria-label={c.footerNavLabel}>
-          <p class="footer-heading">{c.footerNavLabel}</p>
-          <ul role="list">
-            {navigation.map((item) => <li><a href={href(lang, item)}>{c.nav[item]}</a></li>)}
-          </ul>
-        </nav>
-        <nav class="footer-channels" aria-label={c.footerChannelsLabel}>
-          <p class="footer-heading">{c.footerChannelsLabel}</p>
-          <ul role="list">
-            <li><ExternalLink href={sources.zenodo} platform="zenodo">Zenodo</ExternalLink></li>
-            <li><ExternalLink href={sources.digibug} platform="digibug">DIGIBUG</ExternalLink></li>
-            <li><ExternalLink href={sources.github} platform="github">GitHub</ExternalLink></li>
-            <li><ExternalLink href={sources.youtube} platform="youtube">YouTube</ExternalLink></li>
-            <li><ExternalLink href={sources.instagram} platform="instagram">Instagram</ExternalLink></li>
-          </ul>
-        </nav>
-      </div>
-      <FundingNotice lang={lang} variant="footer"><a class="footer-legal" href={href(lang, 'privacy')} aria-current={section === 'privacy' ? 'page' : undefined}>{c.nav.privacy}</a></FundingNotice>
-    </footer>
+    {shells.map((shell) => <SiteFooter lang={shell} current={current} only={notFound ? shell : undefined} />)}
     {!notFound && (
       <aside class="lang-hint" lang={other} data-lang={lang} aria-label={languageHint.text} hidden>
         <p>{languageHint.text}</p>

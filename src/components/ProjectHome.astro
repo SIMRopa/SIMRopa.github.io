@@ -21,7 +21,7 @@ const ids = lang === 'es'
   : { video: 'video', news: 'news', pubs: 'publications', team: 'team', social: 'social', channels: 'channels' };
 
 const latest = publicationGroups[0].items.slice(0, 3);
-const pubTypes = publicationsCopy[lang].types;
+const pubs = publicationsCopy[lang];
 const institutions = new Set(team.map((person) => person.affiliation?.es).filter(Boolean)).size;
 const faces = team.filter((person) => person.photo).slice(0, 8);
 const moreFaces = team.length - faces.length;
@@ -75,14 +75,16 @@ const channels: Channel[] = [
       {latest.map((item) => {
         const itemTitle = typeof item.title === 'string' ? item.title : item.title[lang];
         const itemLang = typeof item.lang === 'string' ? item.lang : item.lang[lang];
-        const primary = item.links[0];
+        // Como en Publicaciones: si hay texto completo en abierto, ese es el enlace principal.
+        const primary = item.links.find((link) => link.fullText) ?? item.links[0];
+        const label = primary?.fullText ? (primary.fullText === 'preprint' ? pubs.preprint : pubs.fullText) : primary?.label[lang];
         return (
           <li>
-            <p class="pub-row-meta">{pubTypes[item.type]}, {item.year}</p>
+            <p class="pub-row-meta">{pubs.types[item.type]}, {item.year}</p>
             <h3 lang={itemLang === lang ? undefined : itemLang}><a href={href(lang, 'publications') + '#' + item.id}>{itemTitle}</a></h3>
             <p class="pub-row-authors">{item.authors[lang]}</p>
             {item.venueItalic && <p class="pub-row-venue"><em>{item.venueItalic}</em></p>}
-            {primary && <p class="pub-row-link"><ExternalLink href={primary.url} platform={primary.platform}>{primary.label[lang]}</ExternalLink></p>}
+            {primary && <p class="pub-row-link"><ExternalLink href={primary.url} platform={primary.platform}>{label}<span class="visually-hidden">: {itemTitle}</span></ExternalLink></p>}
           </li>
         );
       })}

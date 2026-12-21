@@ -5,7 +5,7 @@ Web muy limpia, con mucho aire y la tipografía como protagonista. La personalid
 ## Rasgo propio: la puntada
 
 - Una línea de pespunte coral (`--stitch`: trazos de 12 px y huecos de 10 px, 2,5 px de grosor) separa las secciones de la portada y cierra la cabecera de las páginas interiores.
-- Es el único adorno del sistema. No se usa como subrayado, marco ni fondo.
+- Es el único adorno del sistema. No se usa como subrayado, marco ni fondo. En la 404 dibuja la ruta de la prenda sobre el mapa.
 
 ## Color
 
@@ -23,7 +23,7 @@ Web muy limpia, con mucho aire y la tipografía como protagonista. La personalid
 ## Composición
 
 - Portada:
-  1. El vídeo, a sangre y casi a pantalla completa, nada más pasar la cabecera (alto: la pantalla menos la franja de abajo, con tope de 38vw para que el recuadro de financiación incrustado en el póster quede fuera). Botón en píldora abajo a la derecha, alineado con la retícula (reproducir y duración). Al reproducir, el marco recupera el 16:9.
+  1. El vídeo, a sangre y casi a pantalla completa, nada más pasar la cabecera (alto: la pantalla menos la franja de abajo, con tope de 38vw para que el recuadro de financiación incrustado en el póster quede fuera; en portátiles de poca altura baja a 28vw para no partir por la mitad el subtítulo del póster). Botón en píldora abajo a la derecha, alineado con la retícula (reproducir y duración). Al reproducir, el marco recupera el 16:9.
   2. Franja bajo el vídeo: el título oficial (pregunta y subtítulo), la mención de financiación y el botón «Información del proyecto».
   3. En móvil y tableta (hasta 52rem), el póster cambia a un primer plano del bordado sin los textos incrustados (`public/video/simropa-video-crop-*`), tan alto como deje la primera pantalla sin esconder la financiación (hasta cuadrado). La píldora va abajo a la izquierda con su texto y la franja se apila.
   4. Filas editoriales.
@@ -38,6 +38,10 @@ Web muy limpia, con mucho aire y la tipografía como protagonista. La personalid
 ## Vídeo
 
 Fachada ligera: póster propio en AVIF y WebP, y el reproductor de `youtube-nocookie.com` solo se carga al pulsar. La primera vez, en lugar de un banner, aparece sobre el vídeo una tarjeta blanca pequeña (abajo a la derecha, donde estaba el botón; a todo el ancho en móvil) que pide permiso para YouTube; la elección se recuerda. Sin JavaScript, el enlace abre YouTube en una pestaña nueva.
+
+## Página 404
+
+El rastreador GPS que sigue la ropa ha perdido la señal de la página: un mapa en papel y blanco, la puntada coral como ruta y una tarjeta con el aviso y el botón a la portada. Usa la cabecera, el pie y los botones del resto de la web. La búsqueda dura dos segundos, se detiene sola y no se anima si se pide menos movimiento.
 
 ## Financiación (obligatorio)
 

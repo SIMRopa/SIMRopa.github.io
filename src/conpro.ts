@@ -36,7 +36,7 @@ export interface ConproArticle {
 }
 
 export const conproArchiveUrl = 'https://conpro-ugr.github.io/';
-export const sej129Url = 'https://problemassociales.ugr.es/datos_inicio/';
+export const sej129Url = 'https://problemassociales.ugr.es/';
 
 export const conproCopy = {
   es: {
@@ -270,7 +270,7 @@ export const conproTeam: ConproMember[] = [
       en: 'Associate Professor at Université Grenoble Alpes, researching social change and challenges in complex societies.',
     },
     photo: { src: '/conpro/cv/andres-cobo.webp', width: 240, height: 293 },
-    web: 'http://www.sciencespo-grenoble.fr/membres/cobo-de-guzman-andres/',
+    orcid: '0000-0002-9163-4089',
   },
   {
     name: 'Rocío Fajardo',
@@ -465,7 +465,7 @@ export const conproArticles: ConproArticle[] = [
     title: 'Water Resources and Textile Maquilas in Tehuacán',
     lang: 'en',
     journal: 'International Journal of Water Resources Development (Taylor & Francis)',
-    url: 'https://www.tandfonline.com/doi/abs/10.1080/07900627.2019.1618248?journalCode=cijw20&',
+    url: 'https://www.tandfonline.com/doi/abs/10.1080/07900627.2019.1618248',
   },
   {
     title: 'The Wellbeing of Moroccan Immigrants in Spain: A Composite Indicator',
@@ -483,7 +483,7 @@ export const conproArticles: ConproArticle[] = [
     title: 'La economía global localizada en el norte de Marruecos',
     lang: 'es',
     journal: 'Revista Española de Investigaciones Sociológicas (REIS)',
-    url: 'http://www.reis.cis.es/REIS/jsp/REIS.jsp?opcion=articulo&ktitulo=2562&autor=ANTONIO+TRINIDAD+REQUENA%2C+ROSA+M.++SORIANO-MIRAS%2C+FRANCISCO++BARROS+RODR%CDGUEZ%2C+KATHRYN++KOPINAK%2C+JENNA++HENNEBRY',
+    url: 'https://doi.org/10.5477/cis/reis.152.121',
   },
   {
     title: 'Mercados de trabajo en regiones fronterizas y no fronterizas de México',
@@ -495,7 +495,7 @@ export const conproArticles: ConproArticle[] = [
     title: 'Intersectionality Applied to the Study of Global Economy: The Case of Workers in Relocated Industries in Morocco',
     lang: 'en',
     journal: 'Third World Thematics (Taylor & Francis)',
-    url: 'https://www.tandfonline.com/doi/abs/10.1080/23802014.2019.1622441?journalCode=rtwt20&',
+    url: 'https://www.tandfonline.com/doi/abs/10.1080/23802014.2019.1622441',
   },
   {
     title: 'La globalización y la crisis del estado-centrismo como contexto de los actuales liderazgos políticos',
@@ -507,7 +507,7 @@ export const conproArticles: ConproArticle[] = [
     title: 'La posición geopolítica marroquí como frontera vertical de la Unión Europea',
     lang: 'es',
     journal: 'CienciaUAT',
-    url: 'http://www.revistaciencia.uat.edu.mx/index.php/CienciaUAT/article/view/857',
+    url: 'https://revistaciencia.uat.edu.mx/index.php/CienciaUAT/article/view/857',
   },
   {
     title: 'Trabajadores pobres en España. El contexto de la crisis económica como marco para comprender la desigualdad',
@@ -519,7 +519,7 @@ export const conproArticles: ConproArticle[] = [
     title: 'Public Involvement as the Present Challenge and Management Strategy to Face Future Challenges (Case Study)',
     lang: 'en',
     journal: 'International Journal of Conservation Science',
-    url: 'http://www.ijcs.uaic.ro/public/IJCS-17-23_Bejarano-Bella.pdf',
+    url: 'https://ijcs.ro/public/IJCS-17-23_Bejarano-Bella.pdf',
   },
   {
     title: 'El efecto de la estructura de las redes sociales sobre el acceso de los individuos al mercado laboral',

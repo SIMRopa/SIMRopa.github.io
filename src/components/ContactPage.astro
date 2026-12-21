@@ -33,7 +33,7 @@ const channels = [
       )}
       <div>
         <p class="contact-name"><a href={href(lang, 'team', person.slug)}>{person.name}</a></p>
-        <p class="contact-meta">{c.contactRole}<br />{c.contactPosition}<br />{c.institution}</p>
+        <p class="contact-meta">{c.contactRole}<br />{c.contactPosition}<br />{c.contactDept}<br />{c.institution}</p>
         <div class="contact-links">
           {person.orcid && <ExternalLink href={`https://orcid.org/${person.orcid}`} platform="orcid">ORCID</ExternalLink>}
         </div>
@@ -64,7 +64,13 @@ const channels = [
   if (button && status && navigator.clipboard) {
     button.hidden = false;
     button.addEventListener('click', async () => {
-      await navigator.clipboard.writeText(button.dataset.email!);
+      try {
+        await navigator.clipboard.writeText(button.dataset.email!);
+      } catch {
+        // Sin permiso para el portapapeles: se deja la dirección seleccionada para copiarla a mano.
+        getSelection()?.selectAllChildren(document.querySelector('.contact-address')!);
+        return;
+      }
       status.textContent = button.dataset.copied!;
       setTimeout(() => { status.textContent = ''; }, 2500);
     });

@@ -107,3 +107,27 @@ export function bibtex(item: PublicationItem) {
 }
 
 export const bibtexFileName = (item: PublicationItem) => `${bibKey(item)}.bib`;
+
+/** Datos estructurados (schema.org) de una publicación, con los mismos datos que las citas. */
+export function publicationData(item: PublicationItem) {
+  const c = item.cite;
+  const type = { article: 'ScholarlyArticle', chapter: 'Chapter', book: 'Book', software: 'SoftwareSourceCode', dataset: 'Dataset' }[item.type];
+  const people = (names?: CiteName[]) => names?.map(([familyName, givenName]) => ({ '@type': 'Person', name: `${givenName} ${familyName}`, givenName, familyName }));
+  const fullText = item.links.find((link) => link.fullText);
+  // Los campos sin valor desaparecen al convertir a JSON.
+  return {
+    '@type': type,
+    name: titleOf(item),
+    inLanguage: typeof item.lang === 'string' ? item.lang : item.lang.es,
+    datePublished: item.year,
+    author: people(c.authors),
+    editor: people(c.editors),
+    publisher: c.publisher && { '@type': 'Organization', name: c.publisher },
+    isPartOf: c.container && { '@type': item.type === 'chapter' ? 'Book' : 'Periodical', name: c.container },
+    version: c.version,
+    pagination: c.pages,
+    url: c.doi ? `https://doi.org/${c.doi}` : c.url,
+    sameAs: fullText?.url,
+    isAccessibleForFree: fullText ? true : undefined,
+  };
+}

@@ -180,7 +180,5 @@ export const sources = {
   zenodo: 'https://zenodo.org/communities/simropa/records',
   digibug: 'https://digibug.ugr.es/discover?query=%22PID2023-148791NB-I00%22',
   github: 'https://github.com/simropaugr/',
-  aei: 'https://www.aei.gob.es/ayudas-concedidas/comunicacion-publicidad-ayudas-concedidas',
-  fundingDoi: 'https://doi.org/10.13039/501100011033',
   email: 'rsoriano@ugr.es',
 };

@@ -12,6 +12,7 @@ Web bilingüe (ES/EN) del proyecto de investigación PID2023-148791NB-I00 de la 
 - **CON&PRO** (`/conpro/` y `/en/conpro/`): Trayectoria previa de la línea de investigación (objeto, Fundación BBVA 2017, 5 proyectos anteriores, equipo internacional de 23 personas, 9 libros y 11 artículos).
 - **Equipo** (`/equipo/` y `/en/team/`): Directorio y fichas individuales con institución, ORCID, sus publicaciones en SIMROPA (según `teamAuthorAliases`) y paso a la ficha anterior y siguiente.
 - **Contacto** (`/contacto/` y `/en/contact/`): Contacto institucional de la investigadora principal.
+- **Error 404** (`src/pages/404.astro`): GitHub Pages sirve un único archivo para toda la web, así que incluye los dos idiomas y muestra el que corresponda a la dirección. Textos en `lost`, en `src/content.ts`.
 - **Privacidad y cookies** (`/privacidad/` y `/en/privacy/`, enlazada en el pie): La web no usa cookies propias ni analítica y no recoge datos, así que no lleva banner. El único contenido de terceros que puede guardar cookies es el reproductor de YouTube: la primera vez que alguien pulsa reproducir, una tarjeta sobre el propio vídeo pide permiso («Aceptar y reproducir», «Ver en YouTube» o cerrar), como permite la guía de cookies de la AEPD para contenido incrustado. La elección se guarda en `localStorage` (`simropa-youtube`) y se puede retirar en esta página; hasta aceptar no se contacta con Google. Si se añade analítica, un mapa o un formulario, hay que revisar esta página y el consentimiento.
 
 ## Redes en la portada (YouTube e Instagram)
@@ -38,7 +39,7 @@ La web solo lee las publicaciones: no puede publicar nada en la cuenta.
 
 Con Node 24 o posterior, ejecutar `npm ci` y `npm run dev`. `npm run build` genera la web en `dist/`. `npm run preview` sirve esa compilación.
 
-Los textos están en `src/content.ts` y las fichas y enlaces institucionales en `src/project.ts`. Los dos idiomas comparten las mismas plantillas. Por defecto, la dirección de publicación es `https://simropa.github.io/` y el flujo de GitHub Actions está en `.github/workflows/pages.yml`. `sharp` (dependencia de desarrollo) solo lo usa el script de redes para generar las miniaturas.
+Los textos están en `src/content.ts` y las fichas y enlaces institucionales en `src/project.ts`. Los dos idiomas comparten las mismas plantillas; la cabecera y el pie son `SiteHeader.astro` y `SiteFooter.astro`. Por defecto, la dirección de publicación es `https://simropa.github.io/` y el flujo de GitHub Actions está en `.github/workflows/pages.yml`. `sharp` (dependencia de desarrollo) solo lo usa el script de redes para generar las miniaturas.
 
 ## Registro interno de recursos y licencias
 

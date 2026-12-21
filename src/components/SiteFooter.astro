@@ -1,0 +1,44 @@
+---
+import ExternalLink from './ExternalLink.astro';
+import FundingNotice from './FundingNotice.astro';
+import Wordmark from './Wordmark.astro';
+import { copy } from '../content';
+import { navigation } from '../navigation';
+import { grant, href, projectTitle, sources, type Language, type Section } from '../project';
+
+interface Props {
+  lang: Language;
+  current?: Section;
+  /** En la 404, que sirve a los dos idiomas: la pieza solo se muestra en este idioma. */
+  only?: Language;
+}
+
+const { lang, current, only } = Astro.props;
+const c = copy[lang];
+---
+<footer class="site-footer" data-only={only}>
+  <div class="shell footer-grid">
+    <div class="footer-about">
+      <a class="footer-brand" href={href(lang, 'home')} aria-label={c.brandLabel}><Wordmark size="lg" /></a>
+      <p class="footer-title">{lang === 'es' ? projectTitle : c.home.footerTitle}</p>
+      <p class="footer-meta">{c.institution}<br /><span class="grant-code">{grant}</span></p>
+    </div>
+    <nav class="footer-nav" aria-label={c.footerNavLabel}>
+      <p class="footer-heading">{c.footerNavLabel}</p>
+      <ul role="list">
+        {navigation.map((item) => <li><a href={href(lang, item)}>{c.nav[item]}</a></li>)}
+      </ul>
+    </nav>
+    <nav class="footer-channels" aria-label={c.footerChannelsLabel}>
+      <p class="footer-heading">{c.footerChannelsLabel}</p>
+      <ul role="list">
+        <li><ExternalLink href={sources.zenodo} platform="zenodo">Zenodo</ExternalLink></li>
+        <li><ExternalLink href={sources.digibug} platform="digibug">DIGIBUG</ExternalLink></li>
+        <li><ExternalLink href={sources.github} platform="github">GitHub</ExternalLink></li>
+        <li><ExternalLink href={sources.youtube} platform="youtube">YouTube</ExternalLink></li>
+        <li><ExternalLink href={sources.instagram} platform="instagram">Instagram</ExternalLink></li>
+      </ul>
+    </nav>
+  </div>
+  <FundingNotice lang={lang} variant="footer"><a class="footer-legal" href={href(lang, 'privacy')} aria-current={current === 'privacy' ? 'page' : undefined}>{c.nav.privacy}</a></FundingNotice>
+</footer>

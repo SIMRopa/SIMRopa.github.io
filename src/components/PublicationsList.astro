@@ -106,7 +106,13 @@ const authorParts = (authors: string) =>
           }),
         ]);
       } catch {
-        await navigator.clipboard.writeText(text.dataset.plain!);
+        try {
+          await navigator.clipboard.writeText(text.dataset.plain!);
+        } catch {
+          // Sin permiso para el portapapeles: se deja la cita seleccionada para copiarla a mano.
+          getSelection()?.selectAllChildren(text);
+          return;
+        }
       }
       status.textContent = copy.dataset.copied!;
       setTimeout(() => { status.textContent = ''; }, 2500);
