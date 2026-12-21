@@ -1,9 +1,8 @@
 ---
 /**
- * Privacidad y cookies. La web no usa cookies propias ni recoge datos; el único contenido de terceros
- * que puede guardar cookies es el reproductor de YouTube, que pide permiso al pulsar reproducir
- * (VideoEmbed.astro). Por eso no hay banner. Si algún día se añade analítica, un mapa o un formulario,
- * hay que revisar esta página y el consentimiento (art. 22.2 LSSI).
+ * Privacidad y cookies: segunda capa del aviso general (CookieNotice.astro, lógica en src/consent.ts).
+ * La web no usa cookies propias; hoy el único contenido de terceros que puede guardarlas es el reproductor
+ * de YouTube. Al añadir analítica, un mapa u otro elemento hay que contarlo aquí (art. 22.2 LSSI).
  */
 import ExternalLink from './ExternalLink.astro';
 import { sources, type Language } from '../project';
@@ -16,13 +15,13 @@ const t = {
     none: 'Cookies',
     noneText: 'Esta web no usa cookies propias ni herramientas de analítica, publicidad o seguimiento, y no tiene formularios: no recoge datos personales. El único contenido de terceros que puede guardar cookies es el reproductor de vídeo de YouTube, y solo se carga si lo aceptas.',
     stored: 'Lo que se guarda en tu navegador',
-    storedText: 'Solo dos elecciones tuyas, en el almacenamiento local del navegador, para no volver a preguntarte: el idioma, si lo cambias o cierras el aviso de idioma («simropa-lang»), y si aceptaste reproducir los vídeos de YouTube («simropa-youtube»). No salen de tu dispositivo, no sirven para identificarte y puedes borrarlas cuando quieras desde los ajustes del navegador.',
+    storedText: 'Solo dos elecciones tuyas, en el almacenamiento local del navegador, para no volver a preguntarte: el idioma, si lo cambias o cierras el aviso de idioma («simropa-lang»), y si aceptas o rechazas las cookies de terceros («simropa-cookies»), que recordamos 24 meses como máximo. No salen de tu dispositivo, no sirven para identificarte y puedes borrarlas cuando quieras desde los ajustes del navegador.',
     storedLaw: 'Al ser preferencias que pides tú, están exentas de consentimiento según el artículo 22.2 de la Ley 34/2002 de servicios de la sociedad de la información y la guía sobre el uso de las cookies de la Agencia Española de Protección de Datos.',
     third: 'Vídeos y redes sociales',
     thirdText: 'La tipografía, las imágenes y las miniaturas de vídeos y publicaciones se sirven desde esta misma web: al visitarla no se conecta con YouTube, Instagram ni otros servicios.',
-    videoText: 'La primera vez que pulsas reproducir un vídeo, te pedimos permiso. Si aceptas, el vídeo se carga desde YouTube en su modo de privacidad mejorada (youtube-nocookie.com) y Google puede guardar cookies y datos en tu navegador para sus propios fines. Si no aceptas, puedes verlo directamente en YouTube. Las publicaciones de Instagram se abren en Instagram, en otra pestaña. En ambos casos se aplican las políticas de esas plataformas:',
-    withdraw: 'Retirar el permiso para YouTube',
-    withdrawn: 'Permiso retirado: te lo volveremos a pedir antes de reproducir un vídeo. Las cookies que YouTube ya haya guardado se borran desde los ajustes del navegador.',
+    videoText: 'El aviso de cookies te deja aceptarlas o rechazarlas, y nada se carga hasta que eliges. Si las aceptas, al reproducir un vídeo se carga desde YouTube en su modo de privacidad mejorada (youtube-nocookie.com) y Google puede guardar cookies y datos en tu navegador para sus propios fines, entre ellos la medición y la publicidad. Si las rechazas, el botón abre el vídeo en la web de YouTube, en otra pestaña. Las publicaciones de Instagram se abren en Instagram, en otra pestaña. En ambos casos se aplican las políticas de esas plataformas:',
+    withdraw: 'Cambiar mi elección sobre las cookies',
+    withdrawn: 'Elección borrada: puedes elegir de nuevo en el aviso. Las cookies que YouTube ya haya guardado se borran desde los ajustes del navegador.',
     google: 'Privacidad de Google (YouTube)',
     meta: 'Privacidad de Instagram',
     hosting: 'Alojamiento',
@@ -38,13 +37,13 @@ const t = {
     none: 'Cookies',
     noneText: 'This website sets no cookies of its own and uses no analytics, advertising or tracking tools, and it has no forms: it collects no personal data. The only third-party content that may set cookies is the YouTube video player, and it only loads if you accept it.',
     stored: 'What your browser stores',
-    storedText: 'Only two choices of yours, in your browser’s local storage, so you are not asked again: the language, if you switch it or close the language notice (“simropa-lang”), and whether you accepted playing YouTube videos (“simropa-youtube”). They never leave your device, cannot identify you and you can delete them at any time in your browser settings.',
+    storedText: 'Only two choices of yours, in your browser’s local storage, so you are not asked again: the language, if you switch it or close the language notice (“simropa-lang”), and whether you accept or reject third-party cookies (“simropa-cookies”), which we remember for 24 months at most. They never leave your device, cannot identify you and you can delete them at any time in your browser settings.',
     storedLaw: 'As preferences you ask for yourself, they are exempt from consent under article 22.2 of Spain’s Information Society Services Act (Law 34/2002) and the cookie guidance of the Spanish Data Protection Agency.',
     third: 'Videos and social media',
     thirdText: 'The typeface, the images and the thumbnails of videos and posts are served from this website itself: visiting it does not connect you to YouTube, Instagram or any other service.',
-    videoText: 'The first time you press play on a video, we ask for your permission. If you accept, the video loads from YouTube in its privacy-enhanced mode (youtube-nocookie.com) and Google may store cookies and data in your browser for its own purposes. If you do not, you can watch it directly on YouTube. Instagram posts open on Instagram, in a new tab. In both cases those platforms’ own policies apply:',
-    withdraw: 'Withdraw permission for YouTube',
-    withdrawn: 'Permission withdrawn: we will ask again before playing a video. Cookies YouTube has already stored can be deleted in your browser settings.',
+    videoText: 'The cookie notice lets you accept or reject them, and nothing loads until you choose. If you accept them, playing a video loads it from YouTube in its privacy-enhanced mode (youtube-nocookie.com) and Google may store cookies and data in your browser for its own purposes, including measurement and advertising. If you reject them, the button opens the video on the YouTube website, in a new tab. Instagram posts open on Instagram, in a new tab. In both cases those platforms’ own policies apply:',
+    withdraw: 'Change my cookie choice',
+    withdrawn: 'Choice cleared: you can choose again in the notice. Cookies YouTube has already stored can be deleted in your browser settings.',
     google: 'Google (YouTube) privacy',
     meta: 'Instagram privacy',
     hosting: 'Hosting',
@@ -75,7 +74,7 @@ const t = {
         <li><ExternalLink href="https://policies.google.com/privacy">{t.google}</ExternalLink></li>
         <li><ExternalLink href="https://privacycenter.instagram.com/policy">{t.meta}</ExternalLink></li>
       </ul>
-      <div class="privacy-withdraw" hidden>
+      <div class="privacy-withdraw" data-done={t.withdrawn} hidden>
         <button type="button">{t.withdraw}</button>
         <p role="status"></p>
       </div>
@@ -103,19 +102,20 @@ const t = {
   </section>
 </div>
 
-<script is:inline define:vars={{ done: t.withdrawn }}>
-  (() => {
-    const box = document.querySelector('.privacy-withdraw');
-    const KEY = 'simropa-youtube';
-    let given = false;
-    try { given = localStorage.getItem(KEY) === 'yes'; } catch {}
-    if (!box || !given) return;
-    box.hidden = false;
-    const button = box.querySelector('button');
-    button.addEventListener('click', () => {
-      try { localStorage.removeItem(KEY); } catch {}
-      button.remove();
-      box.querySelector('p').textContent = done;
+<script>
+  import { onChoice, setChoice } from '../consent';
+  const box = document.querySelector<HTMLElement>('.privacy-withdraw');
+  if (box) {
+    const button = box.querySelector('button')!;
+    const status = box.querySelector('p')!;
+    onChoice((value) => {
+      if (value) { box.hidden = false; button.hidden = false; status.textContent = ''; }
     });
-  })();
+    button.addEventListener('click', () => {
+      setChoice(null);
+      button.hidden = true;
+      status.textContent = box.dataset.done ?? '';
+      document.querySelector<HTMLElement>('.cookie-notice')?.focus({ preventScroll: true });
+    });
+  }
 </script>

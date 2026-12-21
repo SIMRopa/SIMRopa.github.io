@@ -23,7 +23,8 @@ const ids = lang === 'es'
 const latest = publicationGroups[0].items.slice(0, 3);
 const pubs = publicationsCopy[lang];
 const institutions = new Set(team.map((person) => person.affiliation?.es).filter(Boolean)).size;
-const faces = team.filter((person) => person.photo).slice(0, 8);
+// Todas las personas con foto; el «+N» final cuenta a las que aún no la tienen.
+const faces = team.filter((person) => person.photo);
 const moreFaces = team.length - faces.length;
 
 type Channel = { url: string; platform: Platform; name: string; detail: string; handle?: string };
@@ -37,7 +38,7 @@ const channels: Channel[] = [
 ---
 <section class="intro" aria-labelledby="intro-title">
   <div class="video-block video-stage" id={ids.video}>
-    <VideoEmbed {lang} id="BXCN2S1LhVE" title={h.videoTitle} playLabel={h.videoPlay} newTabLabel={c.newTab} duration="3:37" sizes="100vw" closeUpOnSmall eager />
+    <VideoEmbed id="BXCN2S1LhVE" title={h.videoTitle} playLabel={h.videoPlay} newTabLabel={c.newTab} duration="3:37" sizes="100vw" closeUpOnSmall eager />
   </div>
   <div class="shell intro-band">
     <div class="intro-text">

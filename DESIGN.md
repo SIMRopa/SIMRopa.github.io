@@ -37,7 +37,7 @@ Web muy limpia, con mucho aire y la tipografía como protagonista. La personalid
 
 ## Vídeo
 
-Fachada ligera: póster propio en AVIF y WebP, y el reproductor de `youtube-nocookie.com` solo se carga al pulsar. La primera vez, en lugar de un banner, aparece sobre el vídeo una tarjeta blanca pequeña (abajo a la derecha, donde estaba el botón; a todo el ancho en móvil) que pide permiso para YouTube; la elección se recuerda. Sin JavaScript, el enlace abre YouTube en una pestaña nueva.
+Fachada ligera: póster propio en AVIF y WebP, y el reproductor de `youtube-nocookie.com` solo se carga al pulsar. Depende del aviso general de cookies: una franja blanca y fina al pie de la pantalla, texto gris pequeño y dos opciones de texto iguales; no tapa ni oscurece la página. Sin JavaScript, el enlace abre YouTube en una pestaña nueva.
 
 ## Página 404
 
