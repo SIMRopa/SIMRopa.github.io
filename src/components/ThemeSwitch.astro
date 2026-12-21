@@ -1,0 +1,75 @@
+---
+/**
+ * Selector de tema: claro, automático (el del sistema) u oscuro. En escritorio, un botón abre las tres
+ * opciones; en el menú compacto las tres quedan a la vista. Son botones de opción nativos: se manejan con
+ * las flechas y los lectores de pantalla anuncian cuál está marcada. La lógica del tema está en Layout.astro
+ * (window.simropaTheme); aquí solo la interfaz. Sin JavaScript no se muestra y la web sigue al sistema.
+ */
+import { copy } from '../content';
+import type { Language } from '../project';
+import { themeIcon } from '../theme-icons';
+
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const t = copy[lang].theme;
+const modes = ['light', 'auto', 'dark'] as const;
+---
+<div class="theme-switch" data-label={t.label} hidden>
+  <button class="theme-toggle" type="button" aria-expanded="false" aria-controls={`theme-${lang}`} aria-label={t.label}>
+    {modes.map((mode) => <span data-mode={mode}><Fragment set:html={themeIcon(mode)} /></span>)}
+  </button>
+  <fieldset class="theme-options" id={`theme-${lang}`}>
+    <legend class="visually-hidden">{t.label}</legend>
+    {modes.map((mode) => (
+      <label class="theme-option">
+        <input class="visually-hidden" type="radio" name={`theme-${lang}`} value={mode} />
+        <Fragment set:html={themeIcon(mode)} />
+        <span>{t[mode]}</span>
+      </label>
+    ))}
+  </fieldset>
+</div>
+<script is:inline>
+  (() => {
+    const root = document.currentScript.previousElementSibling;
+    const theme = window.simropaTheme;
+    if (!theme) return;
+    const button = root.querySelector('.theme-toggle');
+    const panel = root.querySelector('.theme-options');
+    const setOpen = (open) => {
+      root.classList.toggle('is-open', open);
+      button.setAttribute('aria-expanded', String(open));
+    };
+    const show = () => {
+      const input = panel.querySelector(`[value="${theme.choice}"]`);
+      input.checked = true;
+      root.dataset.choice = theme.choice;
+      button.setAttribute('aria-label', `${root.dataset.label}: ${input.closest('label').textContent.trim().toLowerCase()}`);
+    };
+    show();
+    root.hidden = false;
+    document.addEventListener('simropa-theme', show);
+    button.addEventListener('click', () => {
+      const open = !root.classList.contains('is-open');
+      setOpen(open);
+      if (open) panel.querySelector(':checked').focus();
+    });
+    panel.addEventListener('change', (event) => theme.choose(event.target.value));
+    // Con el ratón o el dedo, elegir cierra el panel; con las flechas sigue abierto para poder comparar.
+    panel.addEventListener('click', (event) => {
+      if (!event.detail || !root.classList.contains('is-open') || !event.target.closest('label')) return;
+      setOpen(false);
+      button.focus({ preventScroll: true });
+    });
+    root.addEventListener('keydown', (event) => {
+      if (!root.classList.contains('is-open') || (event.key !== 'Escape' && event.key !== 'Enter')) return;
+      if (event.key === 'Enter' && event.target === button) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setOpen(false);
+      button.focus();
+    });
+    root.addEventListener('focusout', (event) => { if (event.relatedTarget && !root.contains(event.relatedTarget)) setOpen(false); });
+    document.addEventListener('pointerdown', (event) => { if (!root.contains(event.target)) setOpen(false); });
+  })();
+</script>

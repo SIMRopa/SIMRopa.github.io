@@ -1,0 +1,43 @@
+/* Modo oscuro «Hilo de noche»: azul vaquero profundo, tinta clara y el coral de la puntada algo más vivo.
+   Solo redefine variables de site.css: ningún componente tiene reglas propias para el oscuro.
+   Layout.astro lo incrusta en <style id="theme-dark"> y su atributo media decide cuándo se aplica
+   (siempre «screen»: al imprimir, la web sale en claro). */
+:root {
+  color-scheme: dark;
+  --bg: #0c142a;
+  --paper: #121c37;
+  --raised: #192543;
+  --tint: #213053;
+  --ink: #e6ebf5;
+  --muted: #a5b1c7;
+  --line: #34446b;
+  --line-soft: #223050;
+  --coral: #f2647a;
+  --coral-ink: #ff8fa0;
+  --ok: #5fd6b9;
+  --action: #d3def6;
+  --action-hover: #ffffff;
+  --on-action: #0b1a3a;
+  --header-bg: rgb(12 20 42 / .94);
+  --select-bg: #6b2b40;
+  --select-ink: #ffffff;
+  --shade: 0 0 0;
+  --hairline: rgb(255 255 255 / .14);
+  --photo: brightness(.9);
+  --badge-article: #1d2c4e;
+  --badge-article-line: #3a4f82;
+  --badge-article-ink: #c5d5fb;
+  --badge-chapter: #123a36;
+  --badge-chapter-line: #24665d;
+  --badge-chapter-ink: #9be5d1;
+  --badge-data: #2e3516;
+  --badge-data-line: #55612a;
+  --badge-data-ink: #d7e48c;
+  --zenodo: #6fabdf;
+  --map-water: #14243f;
+  --map-park: #172c26;
+  --map-road: #25324f;
+}
+@media (prefers-contrast: more) {
+  :root { --ink: #ffffff; --muted: #d0d9e9; --line: #7584a6; --line-soft: #7584a6; --coral: #ff8093; }
+}

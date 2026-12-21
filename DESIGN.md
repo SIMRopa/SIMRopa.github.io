@@ -9,10 +9,20 @@ Web muy limpia, con mucho aire y la tipografía como protagonista. La personalid
 
 ## Color
 
+- Tres modos: claro, automático (el del sistema, por defecto) y oscuro. Lo que sigue describe el claro.
 - Fondo blanco `#FFFFFF`. Pie y bloques de contacto en papel `#F6F6F3`.
 - Tinta: azul marino del logotipo `#102552` para texto y botones. Texto secundario `#5A6475`. Filetes `#DFE3E8`.
 - Coral `#E2475E` solo para la puntada, el subrayado activo de la navegación, el botón de reproducir y el color de los subrayados al pasar el cursor. Para el foco del teclado se usa `#C0354F`.
 - Teal, menta y lima aparecen solo dentro del logotipo.
+
+### Modo oscuro: «Hilo de noche»
+
+- La misma web de noche: azul vaquero profundo `#0C142A` (no negro), tinta clara `#E6EBF5`, texto secundario `#A5B1C7` y filetes `#34446B`. No es una inversión de colores: cada uno está elegido y medido (texto a 6:1 o más; WCAG AA pide 4,5:1).
+- Las superficies se aclaran al elevarse: fondo → pie y bloques en papel `#121C37` → botones, avisos y tarjetas `#192543` → selección `#213053`.
+- La puntada sube a `#F2647A` para conservar su viveza. El botón principal se invierte: fondo claro `#D3DEF6` con letra azul marino.
+- No cambian el logotipo, el botón de reproducir sobre el póster ni los logotipos de financiación, que van tal como los publica cada entidad. Los retratos, portadas y miniaturas bajan un 10 % de brillo; el póster del vídeo principal, no.
+- Al imprimir, siempre en claro.
+- El selector es un botón con icono, del mismo tamaño y trazo que el del idioma, que abre las tres opciones. En el menú móvil, las tres quedan a la vista.
 
 ## Tipografía
 
@@ -37,7 +47,7 @@ Web muy limpia, con mucho aire y la tipografía como protagonista. La personalid
 
 ## Vídeo
 
-Fachada ligera: póster propio en AVIF y WebP, y el reproductor de `youtube-nocookie.com` solo se carga al pulsar. Depende del aviso general de cookies: una franja blanca y fina al pie de la pantalla, texto gris pequeño y dos opciones de texto iguales; no tapa ni oscurece la página. Sin JavaScript, el enlace abre YouTube en una pestaña nueva.
+Fachada ligera: póster propio en AVIF y WebP, y el reproductor de `youtube-nocookie.com` solo se carga al pulsar. Depende del aviso general de cookies: una franja fina al pie de la pantalla, texto gris pequeño y dos opciones de texto iguales; no tapa ni oscurece la página. Sin JavaScript, el enlace abre YouTube en una pestaña nueva.
 
 ## Página 404
 

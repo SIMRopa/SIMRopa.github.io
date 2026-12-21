@@ -4,6 +4,7 @@ import CookieNotice from './CookieNotice.astro';
 import SiteHeader from './SiteHeader.astro';
 import SiteFooter from './SiteFooter.astro';
 import siteStyles from '../styles/site.css?url';
+import darkStyles from '../styles/dark.css?raw';
 import { copy } from '../content';
 import { grant, href, projectTitle, sources, type Language, type Section } from '../project';
 
@@ -59,8 +60,9 @@ const structured = isHome ? {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#ffffff" />
-    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c142a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -75,6 +77,56 @@ const structured = isHome ? {
         src: url('${archivoFont}') format('woff2');
       }
     `} />
+    {/* Modo oscuro: sin JavaScript lo decide el sistema; el script de abajo cambia «media» según lo que elija cada persona */}
+    <style is:inline id="theme-dark" media="screen and (prefers-color-scheme: dark)" set:html={darkStyles} />
+    <script is:inline>
+      // Se ejecuta antes de pintar la página para que nunca aparezca un destello del otro tema.
+      (() => {
+        const KEY = 'simropa-theme';
+        const head = document.head;
+        const sheet = document.getElementById('theme-dark');
+        const scheme = head.querySelector('meta[name="color-scheme"]');
+        const bars = [...head.querySelectorAll('meta[name="theme-color"]')];
+        const colors = bars.map((bar) => bar.content);
+        const system = matchMedia('(prefers-color-scheme: dark)');
+        const media = { light: 'not all', auto: sheet.media, dark: 'screen' };
+        const read = () => {
+          try {
+            const value = localStorage.getItem(KEY);
+            return value === 'light' || value === 'dark' ? value : 'auto';
+          } catch { return 'auto'; }
+        };
+        const lock = Object.assign(document.createElement('meta'), { name: 'darkreader-lock' });
+        const theme = window.simropaTheme = { choice: read() };
+        const apply = () => {
+          const { choice } = theme;
+          const dark = choice === 'dark' || (choice === 'auto' && system.matches);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          sheet.media = media[choice];
+          scheme.content = { light: 'only light', auto: 'light dark', dark: 'dark' }[choice];
+          bars.forEach((bar, index) => { bar.content = choice === 'auto' ? colors[index] : colors[dark ? 1 : 0]; });
+          // Dark Reader se aparta si ya se ve el oscuro propio o si se ha elegido un tema aquí.
+          if (dark || choice !== 'auto') head.append(lock); else lock.remove();
+        };
+        const change = (choice, animate) => {
+          if (choice === theme.choice) return;
+          theme.choice = choice;
+          const update = () => { apply(); document.dispatchEvent(new Event('simropa-theme')); };
+          if (animate && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(update);
+          else update();
+        };
+        theme.choose = (choice) => {
+          // «Automático» es lo normal: no hace falta guardar nada.
+          try { if (choice === 'auto') localStorage.removeItem(KEY); else localStorage.setItem(KEY, choice); } catch {}
+          change(choice, true);
+        };
+        apply();
+        system.addEventListener?.('change', apply);
+        // Otras pestañas abiertas y las páginas recuperadas con «Atrás» siguen la última elección.
+        addEventListener('storage', (event) => { if (event.key === KEY || event.key === null) change(read()); });
+        addEventListener('pageshow', (event) => { if (event.persisted) change(read()); });
+      })();
+    </script>
     <title>{siteName}</title>
     <meta name="description" content={description} />
     {notFound ? <meta name="robots" content="noindex" /> : <>
