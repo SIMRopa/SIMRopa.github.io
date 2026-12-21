@@ -182,7 +182,7 @@ const structured = isHome ? {
           </ul>
         </nav>
       </div>
-      <FundingNotice lang={lang} variant="footer" />
+      <FundingNotice lang={lang} variant="footer"><a class="footer-legal" href={href(lang, 'privacy')} aria-current={section === 'privacy' ? 'page' : undefined}>{c.nav.privacy}</a></FundingNotice>
     </footer>
     {!notFound && (
       <aside class="lang-hint" lang={other} data-lang={lang} aria-label={languageHint.text} hidden>

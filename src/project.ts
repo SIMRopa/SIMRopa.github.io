@@ -1,5 +1,5 @@
 export type Language = 'es' | 'en';
-export type Section = 'home' | 'project' | 'publications' | 'news' | 'conpro' | 'team' | 'contact';
+export type Section = 'home' | 'project' | 'publications' | 'news' | 'conpro' | 'team' | 'contact' | 'privacy';
 export type Platform = 'instagram' | 'youtube' | 'github' | 'zenodo' | 'digibug' | 'orcid';
 export type TeamRole = 'lead' | 'fpi' | 'research' | 'work';
 export type PersonPhoto = { src: string; width: number; height: number };
@@ -164,8 +164,8 @@ export const team: Person[] = [
 ];
 
 export const routes = {
-  es: { home: '', project: 'proyecto', publications: 'publicaciones', news: 'noticias', conpro: 'conpro', team: 'equipo', contact: 'contacto' },
-  en: { home: 'en', project: 'en/project', publications: 'en/publications', news: 'en/news', conpro: 'en/conpro', team: 'en/team', contact: 'en/contact' },
+  es: { home: '', project: 'proyecto', publications: 'publicaciones', news: 'noticias', conpro: 'conpro', team: 'equipo', contact: 'contacto', privacy: 'privacidad' },
+  en: { home: 'en', project: 'en/project', publications: 'en/publications', news: 'en/news', conpro: 'en/conpro', team: 'en/team', contact: 'en/contact', privacy: 'en/privacy' },
 } as const;
 
 export function href(lang: Language, section: Section, slug?: string) {

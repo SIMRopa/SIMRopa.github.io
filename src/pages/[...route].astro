@@ -5,6 +5,7 @@ import ProjectHome from '../components/ProjectHome.astro';
 import ConproArchive from '../components/ConproArchive.astro';
 import PublicationsList from '../components/PublicationsList.astro';
 import ContactPage from '../components/ContactPage.astro';
+import PrivacyPage from '../components/PrivacyPage.astro';
 import NewsList from '../components/NewsList.astro';
 import { hasNews, news, newsCopy } from '../news';
 import { conproCopy } from '../conpro';
@@ -39,6 +40,7 @@ const sectionLead = {
   conpro: conproCopy[lang].lead,
   team: c.teamLead,
   contact: c.metaContact,
+  privacy: c.metaPrivacy,
 };
 // Ficha individual: publicaciones en las que figura y fichas vecinas
 const personPubs = person
@@ -215,6 +217,7 @@ const personData = person ? {
       ))}
 
       {section === 'contact' && <ContactPage {lang} />}
+      {section === 'privacy' && <PrivacyPage {lang} />}
     </>
   )}
 </Layout>

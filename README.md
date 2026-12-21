@@ -12,6 +12,7 @@ Web bilingüe (ES/EN) del proyecto de investigación PID2023-148791NB-I00 de la 
 - **CON&PRO** (`/conpro/` y `/en/conpro/`): Trayectoria previa de la línea de investigación (objeto, Fundación BBVA 2017, 5 proyectos anteriores, equipo internacional de 23 personas, 9 libros y 11 artículos).
 - **Equipo** (`/equipo/` y `/en/team/`): Directorio y fichas individuales con institución, ORCID, sus publicaciones en SIMROPA (según `teamAuthorAliases`) y paso a la ficha anterior y siguiente.
 - **Contacto** (`/contacto/` y `/en/contact/`): Contacto institucional de la investigadora principal.
+- **Privacidad y cookies** (`/privacidad/` y `/en/privacy/`, enlazada en el pie): La web no usa cookies propias ni analítica y no recoge datos, así que no lleva banner. El único contenido de terceros que puede guardar cookies es el reproductor de YouTube: la primera vez que alguien pulsa reproducir, una tarjeta sobre el propio vídeo pide permiso («Aceptar y reproducir», «Ver en YouTube» o cerrar), como permite la guía de cookies de la AEPD para contenido incrustado. La elección se guarda en `localStorage` (`simropa-youtube`) y se puede retirar en esta página; hasta aceptar no se contacta con Google. Si se añade analítica, un mapa o un formulario, hay que revisar esta página y el consentimiento.
 
 ## Redes en la portada (YouTube e Instagram)
 
@@ -19,7 +20,7 @@ La fila «En redes» de la portada se rellena sola. Cada día a las 06:17 UTC, l
 
 - **YouTube**: los 3 últimos vídeos del canal, leídos de su feed público (sin claves). El vídeo de la cabecera no se repite.
 - **Instagram**: las 6 últimas publicaciones y reels, leídos con la API oficial. Solo funciona con un token (ver abajo); sin él, la fila muestra únicamente YouTube.
-- Las miniaturas se sirven desde la propia web: al abrir la portada no se conecta nada con YouTube ni con Meta. Los vídeos se cargan solo al pulsar «reproducir»; las publicaciones de Instagram enlazan a Instagram.
+- Las miniaturas se sirven desde la propia web: al abrir la portada no se conecta nada con YouTube ni con Meta. Los vídeos se reproducen en la propia web tras pedir permiso la primera vez (ver «Privacidad y cookies»); las publicaciones de Instagram enlazan a Instagram.
 - Si una fuente falla un día, se conserva lo último guardado. Si no hay nada que mostrar, la fila no aparece.
 - Para ocultar un vídeo o una publicación concreta, añadir su id a `HIDDEN` al principio de `scripts/update-social.mjs`.
 
