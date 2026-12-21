@@ -6,7 +6,7 @@ import NewsList from './NewsList.astro';
 import SocialRow from './SocialRow.astro';
 import { hasNews, news, newsCopy } from '../news';
 import { copy } from '../content';
-import { publicationGroups, publicationsCopy } from '../publications';
+import { primaryLink, publicationGroups, publicationsCopy } from '../publications';
 import { href, projectTitle, sources, team, type Language, type Platform } from '../project';
 
 interface Props { lang: Language }
@@ -75,16 +75,14 @@ const channels: Channel[] = [
       {latest.map((item) => {
         const itemTitle = typeof item.title === 'string' ? item.title : item.title[lang];
         const itemLang = typeof item.lang === 'string' ? item.lang : item.lang[lang];
-        // Como en Publicaciones: si hay texto completo en abierto, ese es el enlace principal.
-        const primary = item.links.find((link) => link.fullText) ?? item.links[0];
-        const label = primary?.fullText ? (primary.fullText === 'preprint' ? pubs.preprint : pubs.fullText) : primary?.label[lang];
+        const primary = primaryLink(item, lang);
         return (
           <li>
             <p class="pub-row-meta">{pubs.types[item.type]}, {item.year}</p>
             <h3 lang={itemLang === lang ? undefined : itemLang}><a href={href(lang, 'publications') + '#' + item.id}>{itemTitle}</a></h3>
             <p class="pub-row-authors">{item.authors[lang]}</p>
             {item.venueItalic && <p class="pub-row-venue"><em>{item.venueItalic}</em></p>}
-            {primary && <p class="pub-row-link"><ExternalLink href={primary.url} platform={primary.platform}>{label}<span class="visually-hidden">: {itemTitle}</span></ExternalLink></p>}
+            {primary && <p class="pub-row-link"><ExternalLink href={primary.url} platform={primary.platform}>{primary.label}<span class="visually-hidden">: {itemTitle}</span></ExternalLink></p>}
           </li>
         );
       })}

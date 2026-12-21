@@ -283,6 +283,18 @@ export const publicationGroups: PublicationGroup[] = [
 ];
 
 /**
+ * Enlace principal de una publicación en los listados breves (portada y fichas del equipo):
+ * el texto completo en abierto si existe; si no, el primer enlace.
+ */
+export function primaryLink(item: PublicationItem, lang: Language) {
+  const link = item.links.find((entry) => entry.fullText) ?? item.links[0];
+  if (!link) return undefined;
+  const t = publicationsCopy[lang];
+  const label = link.fullText ? (link.fullText === 'preprint' ? t.preprint : t.fullText) : link.label[lang];
+  return { url: link.url, platform: link.platform, label };
+}
+
+/**
  * Variantes de nombre con que firman las personas del equipo: en la lista de autores
  * enlazan a su ficha. Añadir aquí una variante nueva si aparece en otra publicación.
  */
