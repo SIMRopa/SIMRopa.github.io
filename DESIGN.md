@@ -22,7 +22,7 @@ Web muy limpia, con mucho aire y la tipografía como protagonista. La personalid
 - La puntada sube a `#F2647A` para conservar su viveza. El botón principal se invierte: fondo claro `#D3DEF6` con letra azul marino.
 - No cambian el logotipo, el botón de reproducir sobre el póster ni los logotipos de financiación, que van tal como los publica cada entidad. Los retratos, portadas y miniaturas bajan un 10 % de brillo; el póster del vídeo principal, no.
 - Al imprimir, siempre en claro.
-- El selector es un botón con icono, del mismo tamaño y trazo que el del idioma, que abre las tres opciones. En el menú móvil, las tres quedan a la vista.
+- El selector es un botón con icono, del mismo tamaño y trazo que el del idioma. Sin desplegable: cada clic pasa al siguiente modo y el primero lleva al contrario de lo que se ve. Nunca lleva texto visible, tampoco en el menú móvil ni al pasar el ratón.
 
 ## Tipografía
 

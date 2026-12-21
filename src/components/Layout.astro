@@ -97,7 +97,7 @@ const structured = isHome ? {
           } catch { return 'auto'; }
         };
         const lock = Object.assign(document.createElement('meta'), { name: 'darkreader-lock' });
-        const theme = window.simropaTheme = { choice: read() };
+        const theme = window.simropaTheme = { choice: read(), get systemDark() { return system.matches; } };
         const apply = () => {
           const { choice } = theme;
           const dark = choice === 'dark' || (choice === 'auto' && system.matches);
@@ -108,17 +108,16 @@ const structured = isHome ? {
           // Dark Reader se aparta si ya se ve el oscuro propio o si se ha elegido un tema aquí.
           if (dark || choice !== 'auto') head.append(lock); else lock.remove();
         };
-        const change = (choice, animate) => {
-          if (choice === theme.choice) return;
+        // Cambio inmediato, sin fundido: el fundido se comía los clics seguidos.
+        const change = (choice) => {
           theme.choice = choice;
-          const update = () => { apply(); document.dispatchEvent(new Event('simropa-theme')); };
-          if (animate && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(update);
-          else update();
+          apply();
+          document.dispatchEvent(new Event('simropa-theme'));
         };
         theme.choose = (choice) => {
           // «Automático» es lo normal: no hace falta guardar nada.
           try { if (choice === 'auto') localStorage.removeItem(KEY); else localStorage.setItem(KEY, choice); } catch {}
-          change(choice, true);
+          change(choice);
         };
         apply();
         system.addEventListener?.('change', apply);
