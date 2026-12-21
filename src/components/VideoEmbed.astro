@@ -1,0 +1,80 @@
+---
+/**
+ * Vídeo de YouTube con «fachada»: hasta que la persona pulsa reproducir solo se muestra
+ * un póster servido desde la propia web. No se carga nada de YouTube (ni cookies, ni
+ * ~1 MB de JavaScript) antes del clic. Sin JavaScript, el enlace abre el vídeo en YouTube.
+ */
+interface Props {
+  id: string;
+  title: string;
+  playLabel: string;
+  newTabLabel: string;
+  lang?: string;
+  /** Sube el póster a la primera pantalla: se carga de inmediato. */
+  eager?: boolean;
+  sizes?: string;
+  /** Duración visible en el botón, p. ej. «3:37». */
+  duration?: string;
+  /** En pantallas estrechas, un primer plano del bordado sin los textos del póster. */
+  closeUpOnSmall?: boolean;
+}
+const { id, title, playLabel, newTabLabel, lang, duration, closeUpOnSmall = false, eager = false, sizes = '(max-width: 72rem) 92vw, 68rem' } = Astro.props;
+const watchUrl = `https://www.youtube.com/watch?v=${id}`;
+---
+<div class="video-frame" data-video-id={id} data-video-title={title} lang={lang}>
+  <a class="video-facade" href={watchUrl} target="_blank" rel="noopener">
+    <picture>
+      {closeUpOnSmall && <>
+        <source media="(max-width: 52rem)" type="image/avif" srcset="/video/simropa-video-crop-480.avif 480w, /video/simropa-video-crop-680.avif 680w" sizes="100vw" width="680" height="510" />
+        <source media="(max-width: 52rem)" type="image/webp" srcset="/video/simropa-video-crop-480.webp 480w, /video/simropa-video-crop-680.webp 680w" sizes="100vw" width="680" height="510" />
+      </>}
+      <source type="image/avif" srcset="/video/simropa-video-640.avif 640w, /video/simropa-video-1280.avif 1280w" sizes={sizes} />
+      <img src="/video/simropa-video-1280.webp" srcset="/video/simropa-video-640.webp 640w, /video/simropa-video-1280.webp 1280w" sizes={sizes} width="1280" height="720" alt="" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" />
+    </picture>
+    <span class="video-play">
+      <span class="video-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5.5v13L19 12z" fill="currentColor" /></svg></span>
+      <span class="video-play-label">{playLabel}{duration && <span class="video-play-time">{duration}</span>}</span>
+      <span class="visually-hidden">: {title}<span class="video-newtab"> ({newTabLabel})</span></span>
+    </span>
+  </a>
+</div>
+
+<script>
+  const ORIGIN = 'https://www.youtube-nocookie.com';
+  let warmed = false;
+  const warm = () => {
+    if (warmed) return;
+    warmed = true;
+    for (const href of [ORIGIN, 'https://i.ytimg.com', 'https://www.google.com']) {
+      const link = document.createElement('link');
+      link.rel = 'preconnect';
+      link.href = href;
+      link.crossOrigin = '';
+      document.head.append(link);
+    }
+  };
+
+  document.querySelectorAll<HTMLElement>('.video-frame[data-video-id]').forEach((frame) => {
+    const facade = frame.querySelector<HTMLAnchorElement>('.video-facade');
+    if (!facade) return;
+    // Con JavaScript activo el vídeo se reproduce aquí mismo: ya no abre otra pestaña.
+    facade.removeAttribute('target');
+    facade.querySelector('.video-newtab')?.remove();
+    facade.addEventListener('pointerenter', warm, { once: true });
+    facade.addEventListener('focus', warm, { once: true });
+    facade.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+      event.preventDefault();
+      const params = new URLSearchParams({ autoplay: '1', rel: '0', playsinline: '1', hl: document.documentElement.lang });
+      const iframe = document.createElement('iframe');
+      iframe.src = `${ORIGIN}/embed/${frame.dataset.videoId}?${params}`;
+      iframe.title = frame.dataset.videoTitle ?? '';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.classList.add('is-playing');
+      facade.replaceWith(iframe);
+      iframe.focus();
+    });
+  });
+</script>

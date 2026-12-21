@@ -1,0 +1,9 @@
+---
+/**
+ * Logotipo tipográfico de SIMROPA (bloque marino/turquesa con letras coral, menta y lima),
+ * reproducido en HTML para que sea nítido a cualquier tamaño y no añada peticiones.
+ */
+interface Props { size?: 'sm' | 'lg' }
+const { size = 'sm' } = Astro.props;
+---
+<span class:list={['wordmark', `wordmark-${size}`]} aria-hidden="true"><span class="wm-sim">SIM</span><span class="wm-r">R</span><span class="wm-op">OP</span><span class="wm-a">A</span></span>

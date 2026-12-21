@@ -1,7 +1,47 @@
-# Dirección visual
+# Dirección visual «Hilo»
 
-Portada limpia con el título oficial del proyecto, fotografía ilustrativa y un directorio ordenado de repositorios y redes sociales, sin volcado de publicaciones ni actividades sueltas.
+Web muy limpia, con mucho aire y la tipografía como protagonista. La personalidad sale de dos cosas reales del proyecto: los colores del logotipo y el bordado del vídeo. Nada de ilustraciones de relleno ni fotografías genéricas.
 
-- Azul tinta `#152743`, blanco papel `#F7F8F6`, gris azulado `#516075`, costura `#D4DBE4`, banda suave `#E8EDF4` y ámbar `#EDA832` reservado a selección y acento de hipótesis.
-- Archivo Variable para titular, navegar y leer, con medida controlada (`max-width: 66ch`) en el texto oficial de la AEI.
-- Navegación superior sobria (`Proyecto`, `Equipo`, `Contacto`) y selector bilingüe ES/EN.
+## Rasgo propio: la puntada
+
+- Una línea de pespunte coral (`--stitch`: trazos de 12 px y huecos de 10 px, 2,5 px de grosor) separa las secciones de la portada y cierra la cabecera de las páginas interiores.
+- Es el único adorno del sistema. No se usa como subrayado, marco ni fondo.
+
+## Color
+
+- Fondo blanco `#FFFFFF`. Pie y bloques de contacto en papel `#F6F6F3`.
+- Tinta: azul marino del logotipo `#102552` para texto y botones. Texto secundario `#5A6475`. Filetes `#DFE3E8`.
+- Coral `#E2475E` solo para la puntada, el subrayado activo de la navegación, el botón de reproducir y el color de los subrayados al pasar el cursor. Para el foco del teclado se usa `#C0354F`.
+- Teal, menta y lima aparecen solo dentro del logotipo.
+
+## Tipografía
+
+- Archivo Variable (una sola fuente, autoalojada y precargada, `font-display: optional`).
+- Titulares con peso 600 y tracking negativo moderado (hasta −0,04 em en el título de portada). Nada de pesos extremos.
+- Texto de lectura con peso 400, interlineado de 1,6 y medida máxima de unos 62 caracteres.
+
+## Composición
+
+- Portada:
+  1. El vídeo, a sangre y casi a pantalla completa, nada más pasar la cabecera (alto: la pantalla menos la franja de abajo, con tope de 38vw para que el recuadro de financiación incrustado en el póster quede fuera). Botón en píldora abajo a la derecha, alineado con la retícula (reproducir y duración). Al reproducir, el marco recupera el 16:9.
+  2. Franja bajo el vídeo: el título oficial (pregunta y subtítulo), la mención de financiación y el botón «Información del proyecto».
+  3. En móvil y tableta (hasta 52rem), el póster cambia a un primer plano del bordado sin los textos incrustados (`public/video/simropa-video-crop-*`), tan alto como deje la primera pantalla sin esconder la financiación (hasta cuadrado). La píldora va abajo a la izquierda con su texto y la franja se apila.
+  4. Filas editoriales.
+- Una sola retícula de secciones en toda la web (variables `--section-cols`, `--section-gap` y `--section-title` en `site.css`): el título en el tercio izquierdo y el contenido en los dos tercios derechos, con el mismo espacio entre columnas y el mismo tamaño de título que Equipo. El texto corrido se limita a medida de lectura dentro de su columna. Por debajo de 48rem todo se apila.
+- En escritorio, solo en las secciones más altas que la pantalla, el título (con su entradilla, si la tiene) se queda fijo mientras se desplaza el contenido, para que la columna izquierda no quede vacía. En las secciones cortas (Contacto, palabras clave…) el título no se mueve. La cronología horizontal de CON&PRO tampoco, porque quedaría encima. La entradilla de una sección va bajo su título, no encima del contenido.
+- Hay dos excepciones, con el título encima y el contenido a todo el ancho: la portada entera (filas `.row-stack`: últimas publicaciones en tres columnas con el enlace a todas a la derecha del título, equipo con las caras junto al texto, «En redes» con tres vídeos y seis miniaturas cuadradas de Instagram y los enlaces a los perfiles a la derecha del título) y la cronología de Proyectos anteriores en CON&PRO (cinco columnas unidas por un hilo horizontal; vertical por debajo de 64rem). En ellas el título no se queda fijo.
+- Las páginas de varias secciones (portada, Proyecto, Contacto, CON&PRO) separan las secciones con la puntada coral. Los índices (Publicaciones y Equipo) solo con espacio.
+- Orden de la portada: últimas noticias (solo si hay alguna, las tres más recientes), últimas publicaciones, equipo, canales. Hipótesis, objetivos y metodología viven solo en la página del proyecto.
+- Botón principal rectangular (radio de 6 px) en azul marino. Los enlaces secundarios son texto subrayado con flecha.
+- Se evitan los antetítulos («kickers»), las tarjetas con icono, las cifras destacadas, los números decorativos, las píldoras, los degradados y las sombras de adorno.
+
+## Vídeo
+
+Fachada ligera: póster propio en AVIF y WebP, y el reproductor de `youtube-nocookie.com` solo se carga al pulsar. Sin JavaScript, el enlace abre YouTube en una pestaña nueva.
+
+## Financiación (obligatorio)
+
+- La guía de comunicación de la AEI exige la mención con texto y logotipos en todas las páginas y, en la portada, en la parte superior, visible sin desplazarse.
+- En todas las páginas, la última línea del pie (`FundingNotice`, variante `footer`). En la portada, además, integrado en el bloque principal, a la izquierda del botón y bajo la puntada (variante `hero`), visible sin desplazarse en escritorio y móvil.
+- Lo mínimo que pide la norma y nada más: logotipos oficiales (12 rem de ancho, 10,5 rem en móvil) y el texto oficial en letra pequeña gris, sin enlaces, iconos, fondos ni recuadros.
+- Texto oficial para «Generación de Conocimiento» 2023: «Proyecto PID2023-148791NB-I00 financiado por MICIU/AEI/10.13039/501100011033 y por FEDER, UE».

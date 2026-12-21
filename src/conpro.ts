@@ -56,14 +56,14 @@ export const conproCopy = {
       'El objeto principal de esta línea de investigación es analizar las relaciones sociales que se originan entre los lugares de producción manufacturera y los lugares donde la sociedad de consumo se encuentra más desarrollada.',
       'Se ha hecho uso de una perspectiva comparada y multisituada, utilizando metodologías mixtas de investigación, incluyendo la ciencia de datos y poniendo el foco principalmente en el sector textil. Por una parte, se han analizado los lugares de producción tras la relocalización industrial de las empresas del Norte en el Sur Global, incidiendo de manera especial en la situación fronteriza. Por otra parte, se han estudiado los hábitos de compra de los consumidores en el Norte Global, analizando las pautas de compra presenciales y virtuales del producto textil en las grandes cadenas de producción con tienda.',
     ],
-    bbvaText: 'Deslocalización industrial y pautas de compra de prendas de vestir en el Norte Global. Ayudas Fundación BBVA a Equipos de Investigación Científica 2017.',
-    bbvaAlt: 'Fundación BBVA',
     archiveLink: 'Consultar web archivada',
     projectLink: 'Ficha en Fundación BBVA',
     teamIntroPrefix: 'La mayoría de las personas investigadoras pertenecen al Grupo de Investigación ',
     teamIntroGroup: '«Los problemas sociales en Andalucía (SEJ 129)»',
     teamIntroSuffix: '. También forman parte del equipo investigadores de la Universidad de Lille y Grenoble en Francia, CUNY en EE. UU., Wilfrid Laurier University en Canadá y El Colegio de la Frontera Norte (Colef) en México.',
     links: { email: 'Correo', orcid: 'ORCID', web: 'Web', cv: 'CV' },
+    archiveLabel: 'Archivo',
+    simropaProfile: 'En SIMROPA',
   },
   en: {
     pageTitle: 'CON&PRO',
@@ -82,16 +82,27 @@ export const conproCopy = {
       'The main goal of this research line is to analyse the social relationships formed between manufacturing locations and places where consumer society is most developed.',
       'The team adopted a comparative, multi-sited perspective combining mixed social research methods and data science, with a primary focus on the textile sector. On the one hand, it examined sites of production following the industrial relocation of Global North firms to the Global South, paying particular attention to border regions. On the other hand, it studied consumer shopping habits in the Global North, analysing both in-store and online purchasing patterns across major apparel chains.',
     ],
-    bbvaText: 'Industrial relocation and clothing purchasing patterns in the Global North. BBVA Foundation Grants for Scientific Research Teams 2017.',
-    bbvaAlt: 'BBVA Foundation',
     archiveLink: 'Visit archived website',
     projectLink: 'BBVA Foundation record',
     teamIntroPrefix: 'Most researchers belong to the research group ',
     teamIntroGroup: '“Social Problems in Andalusia (SEJ 129)”',
     teamIntroSuffix: '. The team also includes scholars from the Universities of Lille and Grenoble Alpes in France, CUNY in the United States, Wilfrid Laurier University in Canada, and El Colegio de la Frontera Norte (Colef) in Mexico.',
     links: { email: 'Email', orcid: 'ORCID', web: 'Website', cv: 'CV' },
+    archiveLabel: 'Archive',
+    simropaProfile: 'In SIMROPA',
   },
 } as const;
+
+/** Personas de CON&PRO que hoy forman parte del equipo de SIMROPA: enlazan a su ficha actual. */
+export const conproInSimropa: Record<string, string> = {
+  'Antonio Trinidad Requena': 'antonio-trinidad-requena',
+  'Rosa María Soriano Miras': 'rosa-maria-soriano-miras',
+  'Francisco Barros Rodríguez': 'francisco-barros-rodriguez',
+  'Juan Francisco Bejarano Bella': 'juan-francisco-bejarano-bella',
+  'Philippe Cardon': 'philippe-cardon',
+  'Andrés Cobo de Guzmán Medina': 'andres-cobo-de-guzman-medina',
+  'Adolfo J. Torres Rodríguez': 'adolfo-jose-torres-rodriguez',
+};
 
 export const conproProjects: ConproProject[] = [
   {

@@ -4,14 +4,18 @@ import ExternalLink from '../components/ExternalLink.astro';
 import ProjectHome from '../components/ProjectHome.astro';
 import ConproArchive from '../components/ConproArchive.astro';
 import PublicationsList from '../components/PublicationsList.astro';
+import ContactPage from '../components/ContactPage.astro';
+import NewsList from '../components/NewsList.astro';
+import { hasNews, news, newsCopy } from '../news';
 import { conproCopy } from '../conpro';
-import { publicationsCopy } from '../publications';
+import { publicationGroups, publicationsCopy, teamAuthorAliases } from '../publications';
 import { copy } from '../content';
 import { grant, href, routes, sources, team, teamRoles, type Language, type Person, type Section } from '../project';
 
 export function getStaticPaths() {
   return (Object.keys(routes) as Language[]).flatMap((lang) => [
-    ...(Object.keys(routes[lang]) as Section[]).map((section) => ({
+    // La página de noticias solo se genera cuando hay al menos una noticia.
+    ...(Object.keys(routes[lang]) as Section[]).filter((section) => section !== 'news' || hasNews).map((section) => ({
       params: { route: routes[lang][section] || undefined },
       props: { lang, section },
     })),
@@ -29,16 +33,36 @@ const sectionTitles = { ...c.nav, home: 'SIMROPA', project: c.projectHeading, pu
 const title = person?.name ?? sectionTitles[section];
 const sectionLead = {
   home: c.description,
-  project: c.projectLead,
+  project: c.metaProject,
   publications: publicationsCopy[lang].lead,
+  news: newsCopy[lang].lead,
   conpro: conproCopy[lang].lead,
   team: c.teamLead,
-  contact: `${c.contactPerson} · ${c.contactDept} · ${c.institution}`,
+  contact: c.metaContact,
 };
+// Ficha individual: publicaciones en las que figura y fichas vecinas
+const personPubs = person
+  ? publicationGroups.flatMap((group) => group.items).filter((item) =>
+      Object.entries(teamAuthorAliases).some(([alias, slug]) => slug === person.slug && item.authors.es.includes(alias)))
+  : [];
+const personIndex = person ? team.findIndex((entry) => entry.slug === person.slug) : -1;
+const prevPerson = personIndex > 0 ? team[personIndex - 1] : undefined;
+const nextPerson = personIndex >= 0 && personIndex < team.length - 1 ? team[personIndex + 1] : undefined;
+const pubTypes = publicationsCopy[lang].types;
 const personRole = person ? (person.roleLabel?.[lang] ?? c.roles[person.role]) : undefined;
-const description = person ? `${person.name} · ${personRole} · SIMROPA · ${grant}` : sectionLead[section];
+const description = person ? c.metaPerson(person.name, personRole!, person.affiliation?.[lang] === c.institution ? undefined : person.affiliation?.[lang]) : sectionLead[section];
+// Datos estructurados de la ficha: la persona, su institución, su ORCID y su papel en SIMROPA
+const personData = person ? {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: person.name,
+  url: new URL(href(lang, 'team', person.slug), Astro.site).href,
+  ...(person.affiliation && { affiliation: { '@type': 'Organization', name: person.affiliation[lang] } }),
+  ...(person.orcid && { sameAs: ['https://orcid.org/' + person.orcid], identifier: 'https://orcid.org/' + person.orcid }),
+  memberOf: { '@type': 'ResearchProject', name: 'SIMROPA', identifier: grant, url: new URL(href(lang, 'home'), Astro.site).href },
+} : undefined;
 ---
-<Layout {lang} {section} {title} {description} slug={person?.slug}>
+<Layout {lang} {section} {title} {description} slug={person?.slug} structuredData={personData}>
   {section === 'home' ? (
     <ProjectHome {lang} />
   ) : (
@@ -74,7 +98,19 @@ const description = person ? `${person.name} · ${personRole} · SIMROPA · ${gr
               </div>
               <div class="person-heading">
                 <h1>{title}</h1>
-                <p>{personRole}</p>
+                <p class="person-role">{personRole}</p>
+                {(person.affiliation || person.period) && (
+                  <p class="person-meta">
+                    {person.affiliation?.[lang]}
+                    {person.affiliation && person.period && <br />}
+                    {person.period && <>{c.period}: {person.period}</>}
+                  </p>
+                )}
+                {person.orcid && (
+                  <p class="person-links">
+                    <ExternalLink href={'https://orcid.org/' + person.orcid} platform="orcid">ORCID</ExternalLink>
+                  </p>
+                )}
               </div>
             </div>
           ) : (
@@ -85,59 +121,28 @@ const description = person ? `${person.name} · ${personRole} · SIMROPA · ${gr
 
       {section === 'project' && (
         <div class="shell section-block aei-dossier">
-          <section id="contexto" class="aei-band">
-            <h2>{c.aei.contextTitle}</h2>
+          <section id="punto-de-partida" class="aei-band" aria-labelledby="aei-start-title">
+            <h2 id="aei-start-title">{c.aei.startTitle}</h2>
             <div class="aei-prose">
-              {c.aei.contextParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+              {c.aei.start.map((paragraph) => <p>{paragraph}</p>)}
+              <figure class="aei-hypothesis">
+                <figcaption>{c.aei.hypothesisLabel}</figcaption>
+                <blockquote><p>{c.aei.hypothesis}</p></blockquote>
+              </figure>
             </div>
           </section>
 
-          <section id="objetivos" class="aei-band">
-            <h2>{c.aei.objectivesTitle}</h2>
+          <section id="objetivos" class="aei-band" aria-labelledby="aei-objectives-title">
+            <h2 id="aei-objectives-title">{c.aei.objectivesTitle}</h2>
             <div class="aei-prose">
-              <ol class="aei-numbered">
-                {c.aei.objectives.map((objective, idx) => (
-                  <li>
-                    <span class="aei-index" aria-hidden="true">{idx + 1}</span>
-                    <p>{objective}</p>
-                  </li>
-                ))}
-              </ol>
+              {c.aei.objectives.map((paragraph) => <p>{paragraph}</p>)}
             </div>
           </section>
 
-          <section id="hipotesis" class="aei-band">
-            <h2>{c.aei.hypothesisTitle}</h2>
+          <section id="metodologia" class="aei-band" aria-labelledby="aei-method-title">
+            <h2 id="aei-method-title">{c.aei.methodologyTitle}</h2>
             <div class="aei-prose">
-              <p class="aei-statement">{c.aei.hypothesisText}</p>
-            </div>
-          </section>
-
-          <section id="metodologia" class="aei-band">
-            <h2>{c.aei.methodologyTitle}</h2>
-            <div class="aei-prose">
-              <p>{c.aei.methodologyIntro}</p>
-              <ol class="aei-numbered">
-                {c.aei.methodologySources.map((source, idx) => (
-                  <li>
-                    <span class="aei-index" aria-hidden="true">{idx + 1}</span>
-                    <p>{source}</p>
-                  </li>
-                ))}
-              </ol>
-              <div class="aei-strategy">
-                <h3>{c.aei.analyticalTitle}</h3>
-                <p>{c.aei.analyticalStrategy}</p>
-              </div>
-            </div>
-          </section>
-
-          <section id="palabras-clave" class="aei-band">
-            <h2>{c.aei.keywordsTitle}</h2>
-            <div class="aei-prose">
-              <ul class="aei-keywords" role="list">
-                {c.aei.keywords.map((keyword) => <li>{keyword}</li>)}
-              </ul>
+              {c.aei.methodology.map((paragraph) => <p>{paragraph}</p>)}
             </div>
           </section>
         </div>
@@ -145,18 +150,52 @@ const description = person ? `${person.name} · ${personRole} · SIMROPA · ${gr
 
       {section === 'publications' && <PublicationsList {lang} />}
 
+      {section === 'news' && (
+        <div class="shell section-block">
+          <NewsList {lang} items={news} context="page" />
+        </div>
+      )}
+
       {section === 'conpro' && <ConproArchive {lang} />}
 
       {section === 'team' && (person ? (
-        (person.affiliation || person.period || person.orcid) && (
-          <section class="shell section-block">
-            <dl class="person-data">
-              {person.affiliation && <div><dt>{c.affiliation}</dt><dd>{person.affiliation[lang]}</dd></div>}
-              {person.period && <div><dt>{c.period}</dt><dd>{person.period}</dd></div>}
-              {person.orcid && <div><dt>ORCID</dt><dd><ExternalLink href={'https://orcid.org/' + person.orcid} platform="orcid">{person.orcid}</ExternalLink></dd></div>}
-            </dl>
-          </section>
-        )
+        <div class="shell section-block person-body">
+          {personPubs.length > 0 && (
+            <section class="row-grid person-pubs" aria-labelledby="person-pubs-title">
+              <h2 id="person-pubs-title" class="row-title">{c.personPubs}</h2>
+              <ul class="row-body pub-rows" role="list">
+                {personPubs.map((item) => {
+                  const itemTitle = typeof item.title === 'string' ? item.title : item.title[lang];
+                  const itemLang = typeof item.lang === 'string' ? item.lang : item.lang[lang];
+                  const primary = item.links[0];
+                  return (
+                    <li>
+                      <p class="pub-row-meta">{pubTypes[item.type]}, {item.year}</p>
+                      <h3 lang={itemLang === lang ? undefined : itemLang}><a href={href(lang, 'publications') + '#' + item.id}>{itemTitle}</a></h3>
+                      <p class="pub-row-authors">{item.authors[lang]}</p>
+                      {item.venueItalic && <p class="pub-row-venue"><em>{item.venueItalic}</em></p>}
+                      {primary && <p class="pub-row-link"><ExternalLink href={primary.url} platform={primary.platform}>{primary.label[lang]}</ExternalLink></p>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+          <nav class="person-pager" aria-label={c.personPager}>
+            {prevPerson ? (
+              <a class="person-pager-prev" href={href(lang, 'team', prevPerson.slug)} rel="prev">
+                <span class="person-pager-label"><span aria-hidden="true">← </span>{c.personPrev}</span>
+                <span class="person-pager-name">{prevPerson.name}</span>
+              </a>
+            ) : <span />}
+            {nextPerson && (
+              <a class="person-pager-next" href={href(lang, 'team', nextPerson.slug)} rel="next">
+                <span class="person-pager-label">{c.personNext}<span aria-hidden="true"> →</span></span>
+                <span class="person-pager-name">{nextPerson.name}</span>
+              </a>
+            )}
+          </nav>
+        </div>
       ) : (
         <div class="shell section-block team-directory">
           {teamRoles.map((role) => (
@@ -175,15 +214,7 @@ const description = person ? `${person.name} · ${personRole} · SIMROPA · ${gr
         </div>
       ))}
 
-      {section === 'contact' && (
-        <section class="shell section-block">
-          <div class="contact-detail">
-            <h2>{c.contactPerson}</h2>
-            <p>{c.contactRole}<br />{c.contactDept}<br />{c.institution}</p>
-            <a class="button button-ink" href={'mailto:' + sources.email}>{sources.email}</a>
-          </div>
-        </section>
-      )}
+      {section === 'contact' && <ContactPage {lang} />}
     </>
   )}
 </Layout>

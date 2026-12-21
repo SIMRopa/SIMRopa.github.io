@@ -1,0 +1,30 @@
+---
+// Mención obligatoria de la ayuda (guía de comunicación y publicidad de la AEI):
+// texto oficial y logotipos en todas las páginas (en el pie) y, en la portada,
+// además arriba y visible sin desplazarse (integrado en el bloque principal).
+// Sin enlaces ni iconos: solo lo que exige la norma, para que moleste lo mínimo.
+import { copy } from '../content';
+import type { Language } from '../project';
+import logoSmall from '../assets/financiacion-aei-560.webp?url';
+import logoLarge from '../assets/financiacion-aei.webp?url';
+
+interface Props { lang: Language; variant: 'hero' | 'footer' }
+const { lang, variant } = Astro.props;
+const c = copy[lang];
+const [lead, tail] = c.funding;
+---
+<div class:list={['funding', `funding-${variant}`]}>
+  <div class:list={['funding-inner', variant === 'footer' && 'shell']}>
+    <img
+      src={logoSmall}
+      srcset={`${logoSmall} 560w, ${logoLarge} 1500w`}
+      sizes="12rem"
+      width="560"
+      height="109"
+      loading={variant === 'hero' ? 'eager' : 'lazy'}
+      decoding="async"
+      alt={c.fundingAlt}
+    />
+    <p>{lead}10.13039/501100011033{tail}</p>
+  </div>
+</div>

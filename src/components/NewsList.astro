@@ -1,0 +1,55 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import ExternalLink from './ExternalLink.astro';
+import { formatNewsDate, type NewsItem } from '../news';
+import type { Language } from '../project';
+
+interface Props { lang: Language; items: NewsItem[]; headingLevel?: 'h2' | 'h3'; context: 'page' | 'home' }
+const { lang, items, headingLevel = 'h2', context } = Astro.props;
+const Heading = headingLevel;
+
+// Las imágenes viven en src/assets/news/ para que Astro las optimice al compilar.
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/news/*.{jpg,jpeg,png,webp,avif}', { eager: true });
+const imageFor = (item: NewsItem) => {
+  if (!item.image) return undefined;
+  const found = files[`../assets/news/${item.image.file}`];
+  if (!found) throw new Error(`Noticia «${item.slug}»: no existe src/assets/news/${item.image.file}`);
+  return found.default;
+};
+// Si alguna noticia lleva imagen, todas reservan su columna para que los textos queden alineados.
+const hasMedia = items.some((item) => item.image);
+const sizes = context === 'page' ? '(max-width: 48rem) calc(100vw - 2.5rem), 17rem' : '(max-width: 48rem) calc(100vw - 2.5rem), 13rem';
+---
+<ol class:list={['news-list', `news-list-${context}`, hasMedia && 'has-media']} role="list">
+  {items.map((item, index) => {
+    const image = imageFor(item);
+    return (
+      <li id={item.slug}>
+        {image && (
+          <Picture
+            class="news-image"
+            src={image}
+            alt={item.image!.alt[lang]}
+            formats={['avif']}
+            fallbackFormat="webp"
+            widths={[360, 540, 720, 1080].filter((w) => w <= image.width)}
+            sizes={sizes}
+            width={720}
+            height={480}
+            fit="cover"
+            position="center"
+            loading={context === 'page' && index === 0 ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+        )}
+        <div class="news-body">
+          <p class="news-date"><time datetime={item.date}>{formatNewsDate(item.date, lang)}</time></p>
+          <Heading class="news-title">{item.title[lang]}</Heading>
+          <p class="news-summary">{item.summary[lang]}</p>
+          {item.link && <p class="news-link"><ExternalLink href={item.link.url}>{item.link.label[lang]}</ExternalLink></p>}
+        </div>
+      </li>
+    );
+  })}
+</ol>

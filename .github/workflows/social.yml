@@ -1,0 +1,73 @@
+# Cada día trae lo último de YouTube e Instagram (scripts/update-social.mjs).
+# Si hay contenido nuevo, lo guarda en el repositorio y vuelve a publicar la web.
+# Secretos (Settings → Secrets and variables → Actions):
+#   IG_ACCESS_TOKEN  token de Instagram. Sin él, solo se actualiza YouTube.
+#   SECRETS_PAT      opcional: token de GitHub con permiso «Secrets: read and write» en este
+#                    repositorio. Con él, el token de Instagram se renueva solo y no caduca.
+name: Actualiza las redes en la web
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: social
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      HAS_IG: ${{ secrets.IG_ACCESS_TOKEN != '' }}
+      HAS_PAT: ${{ secrets.SECRETS_PAT != '' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+
+      # El token de Instagram dura 60 días; renovarlo cada día lo mantiene siempre vigente.
+      - name: Renueva el token de Instagram
+        if: env.HAS_IG == 'true' && env.HAS_PAT == 'true'
+        continue-on-error: true
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          GH_TOKEN: ${{ secrets.SECRETS_PAT }}
+        run: |
+          fresh=$(curl -fsS --get "https://graph.instagram.com/refresh_access_token" \
+            --data-urlencode "grant_type=ig_refresh_token" \
+            --data-urlencode "access_token=${IG_ACCESS_TOKEN}" \
+            | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{process.stdout.write(JSON.parse(d).access_token||'')}catch{}})")
+          if [ -n "$fresh" ]; then
+            echo "::add-mask::$fresh"
+            gh secret set IG_ACCESS_TOKEN --body "$fresh" --repo "$GITHUB_REPOSITORY"
+            echo "IG_TOKEN_FRESH=$fresh" >> "$GITHUB_ENV"
+            echo "Token renovado."
+          else
+            echo "::warning::No se pudo renovar el token de Instagram; se usa el guardado."
+          fi
+
+      - name: Trae lo último de YouTube e Instagram
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: node scripts/update-social.mjs
+
+      - name: Guarda los cambios y vuelve a publicar la web
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add src/data/social.json public/social
+          if git diff --cached --quiet; then
+            echo "Sin contenido nuevo."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Actualiza YouTube e Instagram en la portada"
+          git push
+          # Un push hecho con el token de la propia tarea no lanza el despliegue: se lanza a mano.
+          gh workflow run pages.yml --ref "${GITHUB_REF_NAME}"

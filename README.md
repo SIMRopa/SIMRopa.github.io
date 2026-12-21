@@ -4,22 +4,45 @@ Web bilingüe (ES/EN) del proyecto de investigación PID2023-148791NB-I00 de la 
 
 ## Estructura
 
-- **Inicio** (`/` y `/en/`): Título oficial, fotografía ilustrativa y directorio ordenado de repositorios y redes (GitHub, Zenodo, DIGIBUG, Portal UGR, Instagram y YouTube).
-- **Proyecto** (`/proyecto/` y `/en/project/`): Resumen oficial registrado en la Agencia Estatal de Investigación (contexto, objetivos generales, hipótesis de partida, diseño metodológico y palabras clave).
-- **Publicaciones** (`/publicaciones/` y `/en/publications/`): Publicaciones científicas vinculadas al PID, software en abierto, obra de referencia previa y repositorios (`src/publications.ts`).
+- **Inicio** (`/` y `/en/`): Vídeo del proyecto a todo el ancho y título oficial, últimas noticias (si las hay), últimas publicaciones, equipo, «En redes» (si hay contenido; ver más abajo) y canales (GitHub, Zenodo, DIGIBUG, Instagram y YouTube).
+- **Proyecto** (`/proyecto/` y `/en/project/`): Texto breve redactado a partir del resumen registrado en la Agencia Estatal de Investigación: punto de partida con la hipótesis, objetivos y metodología (`aei` en `src/content.ts`).
+- **Publicaciones** (`/publicaciones/` y `/en/publications/`): Publicaciones científicas vinculadas al PID, software en abierto, obra de referencia previa y repositorios (`src/publications.ts`). Cada entrada lleva un bloque `cite` (autores o editores con apellidos y nombre, revista o libro, volumen, número, páginas, editorial y DOI) con el que se generan la cita APA 7 y el BibTeX del botón «Citar» (`src/citation.ts`). Un enlace con `fullText` se muestra como «Texto completo», el botón principal; usar `'preprint'` si el archivo es el manuscrito enviado y no la versión publicada. Los nombres de autores del equipo enlazan a su ficha según `teamAuthorAliases`: si alguien firma con una variante nueva del nombre, se añade ahí.
+- **Noticias** (`/noticias/` y `/en/news/`): Se añaden en `src/news.ts`, que explica el formato con un ejemplo. Mientras la lista esté vacía, la sección no existe: no se genera la página ni aparece en el menú ni en la portada. Con la primera noticia aparece todo en los dos idiomas, y en la portada se muestran las tres más recientes. Cada noticia puede llevar una imagen destacada opcional: se deja la foto original en `src/assets/news/` y al compilar se recorta a 3:2 y se optimiza. Solo noticias reales y validadas por el equipo.
+- **Aviso de idioma**: La web no cambia de idioma sola. En la versión española, si el navegador no incluye el español entre sus idiomas, aparece abajo un aviso discreto que ofrece la misma página en inglés; en la inglesa, si el idioma preferido del navegador es el español, se ofrece la española. Al cerrarlo o al elegir idioma se recuerda la elección en el navegador (`localStorage`, sin cookies ni envío de datos) y no vuelve a salir.
 - **CON&PRO** (`/conpro/` y `/en/conpro/`): Trayectoria previa de la línea de investigación (objeto, Fundación BBVA 2017, 5 proyectos anteriores, equipo internacional de 23 personas, 9 libros y 11 artículos).
-- **Equipo** (`/equipo/` y `/en/team/`): Directorio y fichas individuales con ORCID y enlaces institucionales.
+- **Equipo** (`/equipo/` y `/en/team/`): Directorio y fichas individuales con institución, ORCID, sus publicaciones en SIMROPA (según `teamAuthorAliases`) y paso a la ficha anterior y siguiente.
 - **Contacto** (`/contacto/` y `/en/contact/`): Contacto institucional de la investigadora principal.
+
+## Redes en la portada (YouTube e Instagram)
+
+La fila «En redes» de la portada se rellena sola. Cada día a las 06:17 UTC, la tarea `.github/workflows/social.yml` ejecuta `scripts/update-social.mjs`, que guarda los datos en `src/data/social.json` y las miniaturas en `public/social/`. Si hay algo nuevo, lo sube al repositorio y vuelve a publicar la web. También se puede lanzar a mano desde GitHub: Actions → «Actualiza las redes en la web» → Run workflow. En local: `node scripts/update-social.mjs`.
+
+- **YouTube**: los 3 últimos vídeos del canal, leídos de su feed público (sin claves). El vídeo de la cabecera no se repite.
+- **Instagram**: las 6 últimas publicaciones y reels, leídos con la API oficial. Solo funciona con un token (ver abajo); sin él, la fila muestra únicamente YouTube.
+- Las miniaturas se sirven desde la propia web: al abrir la portada no se conecta nada con YouTube ni con Meta. Los vídeos se cargan solo al pulsar «reproducir»; las publicaciones de Instagram enlazan a Instagram.
+- Si una fuente falla un día, se conserva lo último guardado. Si no hay nada que mostrar, la fila no aparece.
+- Para ocultar un vídeo o una publicación concreta, añadir su id a `HIDDEN` al principio de `scripts/update-social.mjs`.
+
+### Activar Instagram (una sola vez)
+
+1. La cuenta @simropa.ugr tiene que ser profesional: en la app, Configuración → Tipo de cuenta y herramientas → Cambiar a cuenta profesional (Creador o Empresa). Es gratis.
+2. En [Meta for Developers](https://developers.facebook.com/), crear una app con el caso de uso de Instagram «Gestionar mensajes y contenido en Instagram» (API con inicio de sesión de Instagram). En Roles de la app → Roles → Evaluadores de Instagram, añadir simropa.ugr y aceptar la invitación en Instagram (Configuración → Apps y sitios web → Invitaciones de evaluador).
+3. En la app, Instagram → Configuración de la API con inicio de sesión de Instagram → Generar identificadores de acceso → añadir la cuenta → Generar token.
+4. En GitHub, en el repositorio: Settings → Secrets and variables → Actions → New repository secret. Nombre `IG_ACCESS_TOKEN`; valor, el token. No enviarlo por correo ni mensajería.
+5. Para que el token no caduque (dura 60 días): crear un [token de GitHub de grano fino](https://github.com/settings/personal-access-tokens/new) solo para este repositorio, con el permiso «Secrets: Read and write», y guardarlo como secreto `SECRETS_PAT`. Con él, la tarea renueva cada día el token de Instagram. Sin él, habrá que repetir el paso 3 y 4 cada dos meses.
+
+La web solo lee las publicaciones: no puede publicar nada en la cuenta.
 
 ## Previsualización
 
 Con Node 24 o posterior, ejecutar `npm ci` y `npm run dev`. `npm run build` genera la web en `dist/`. `npm run preview` sirve esa compilación.
 
-Los textos están en `src/content.ts` y las fichas y enlaces institucionales en `src/project.ts`. Los dos idiomas comparten las mismas plantillas. Por defecto, la dirección de publicación es `https://simropa.github.io/` y el flujo de GitHub Actions está en `.github/workflows/pages.yml`.
+Los textos están en `src/content.ts` y las fichas y enlaces institucionales en `src/project.ts`. Los dos idiomas comparten las mismas plantillas. Por defecto, la dirección de publicación es `https://simropa.github.io/` y el flujo de GitHub Actions está en `.github/workflows/pages.yml`. `sharp` (dependencia de desarrollo) solo lo usa el script de redes para generar las miniaturas.
 
 ## Registro interno de recursos y licencias
 
-- Fotografía de portada (`public/intercambio-ropa.webp`): [Luba Glazunova en Unsplash](https://unsplash.com/photos/a-person-folds-clothes-on-a-table-jpa1f7Vn44M), bajo la [Unsplash License](https://unsplash.com/license) (no exige atribución visible en pantalla).
+- Miniaturas de redes (`public/social/*`): generadas automáticamente a partir de las publicaciones propias del proyecto en YouTube e Instagram.
+- Póster del vídeo (`public/video/*`) e imagen para redes (`public/og-simropa.jpg`): miniatura del vídeo propio del proyecto «Recuperar el poder sobre lo que vestimos» ([YouTube](https://www.youtube.com/watch?v=BXCN2S1LhVE)), recortada y comprimida.
 - Tipografía: Archivo Variable vía Fontsource (SIL Open Font License 1.1).
 - Iconos de plataformas: Simple Icons (Instagram, YouTube, ORCID), GitHub Brand Toolkit, Zenodo y Biblioteca de la UGR (DIGIBUG).
 - Logotipos de financiación: [guía oficial de comunicación de la AEI](https://www.aei.gob.es/ayudas-concedidas/comunicacion-publicidad-ayudas-concedidas).

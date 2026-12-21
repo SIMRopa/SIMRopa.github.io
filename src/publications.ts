@@ -6,6 +6,28 @@ export interface PublicationLink {
   url: string;
   label: Record<Language, string>;
   platform?: Platform;
+  /** El enlace lleva al texto completo en abierto: se muestra como acción principal. */
+  fullText?: 'published' | 'preprint';
+}
+
+/** Autor o editor para las citas: apellidos y nombre tal como figuran en la publicación. */
+export type CiteName = [family: string, given: string];
+
+/** Datos para el botón «Citar» (APA y BibTeX). Solo datos que constan en la publicación. */
+export interface PublicationCite {
+  authors?: CiteName[];
+  editors?: CiteName[];
+  /** Título original, si en la web se muestra traducido. */
+  title?: string;
+  container?: string;
+  volume?: string;
+  issue?: string;
+  pages?: string;
+  article?: string;
+  publisher?: string;
+  version?: string;
+  doi?: string;
+  url?: string;
 }
 
 export interface PublicationItem {
@@ -20,6 +42,7 @@ export interface PublicationItem {
   venueRest?: Record<Language, string>;
   summary?: Record<Language, string>;
   links: PublicationLink[];
+  cite: PublicationCite;
 }
 
 export interface PublicationGroup {
@@ -32,6 +55,13 @@ export const publicationsCopy = {
   es: {
     pageTitle: 'Publicaciones',
     lead: 'Publicaciones científicas y software del proyecto SIMROPA (PID2023-148791NB-I00).',
+    fullText: 'Texto completo',
+    preprint: 'Texto completo (preprint)',
+    cite: 'Citar',
+    citeHide: 'Ocultar cita',
+    copy: 'Copiar cita',
+    copied: 'Cita copiada',
+    bibtex: 'Descargar BibTeX',
     types: {
       article: 'Artículo',
       chapter: 'Capítulo',
@@ -43,6 +73,13 @@ export const publicationsCopy = {
   en: {
     pageTitle: 'Publications',
     lead: 'Scientific publications and software from the SIMROPA project (PID2023-148791NB-I00).',
+    fullText: 'Full text',
+    preprint: 'Full text (preprint)',
+    cite: 'Cite',
+    citeHide: 'Hide citation',
+    copy: 'Copy citation',
+    copied: 'Citation copied',
+    bibtex: 'Download BibTeX',
     types: {
       article: 'Article',
       chapter: 'Chapter',
@@ -79,8 +116,16 @@ export const publicationGroups: PublicationGroup[] = [
         },
         links: [
           { url: 'https://doi.org/10.17502/mrcs.v14i2.927', label: { es: 'DOI', en: 'DOI' } },
-          { url: 'https://digibug.ugr.es/handle/10481/116805', platform: 'digibug', label: { es: 'DIGIBUG', en: 'DIGIBUG' } },
+          { url: 'https://digibug.ugr.es/handle/10481/116805', platform: 'digibug', fullText: 'published', label: { es: 'DIGIBUG', en: 'DIGIBUG' } },
         ],
+        cite: {
+          authors: [['Becerro', 'María'], ['Rubio Garre', 'Pedro E.'], ['Granda', 'Lucía'], ['Soriano Miras', 'Rosa M.']],
+          container: 'methaodos.revista de ciencias sociales',
+          volume: '14',
+          issue: '2',
+          article: 'm261402a02',
+          doi: '10.17502/mrcs.v14i2.927',
+        },
       },
       {
         id: 'border-closure-melilla-2026',
@@ -100,8 +145,15 @@ export const publicationGroups: PublicationGroup[] = [
         },
         links: [
           { url: 'https://doi.org/10.1108/978-1-83549-802-620261005', label: { es: 'DOI', en: 'DOI' } },
-          { url: 'https://digibug.ugr.es/handle/10481/115056', platform: 'digibug', label: { es: 'DIGIBUG', en: 'DIGIBUG' } },
+          { url: 'https://digibug.ugr.es/handle/10481/115056', platform: 'digibug', fullText: 'published', label: { es: 'DIGIBUG', en: 'DIGIBUG' } },
         ],
+        cite: {
+          authors: [['Granda', 'Lucía'], ['Sobczyk', 'Rita'], ['Soriano-Miras', 'Rosa M.']],
+          container: 'The Emerald Handbook of Family and Social Change in the Global South',
+          pages: '75–91',
+          publisher: 'Emerald Publishing Limited',
+          doi: '10.1108/978-1-83549-802-620261005',
+        },
       },
       {
         id: 'surviving-limbo-immobility-2026',
@@ -120,8 +172,14 @@ export const publicationGroups: PublicationGroup[] = [
         },
         links: [
           { url: 'https://doi.org/10.1080/17450101.2026.2672945', label: { es: 'DOI', en: 'DOI' } },
-          { url: 'https://digibug.ugr.es/handle/10481/115051', platform: 'digibug', label: { es: 'DIGIBUG', en: 'DIGIBUG' } },
+          { url: 'https://digibug.ugr.es/handle/10481/115051', platform: 'digibug', fullText: 'preprint', label: { es: 'DIGIBUG', en: 'DIGIBUG' } },
         ],
+        cite: {
+          authors: [['Granda', 'Lucía'], ['Sobczyk', 'Rita'], ['Soriano-Miras', 'Rosa M.']],
+          container: 'Mobilities',
+          pages: '1–19',
+          doi: '10.1080/17450101.2026.2672945',
+        },
       },
       {
         id: 'economia-circular-inditex-2026',
@@ -143,8 +201,17 @@ export const publicationGroups: PublicationGroup[] = [
         },
         links: [
           { url: 'https://doi.org/10.17583/rimcis.16055', label: { es: 'DOI', en: 'DOI' } },
-          { url: 'https://digibug.ugr.es/handle/10481/115063', platform: 'digibug', label: { es: 'DIGIBUG', en: 'DIGIBUG' } },
+          { url: 'https://digibug.ugr.es/handle/10481/115063', platform: 'digibug', fullText: 'published', label: { es: 'DIGIBUG', en: 'DIGIBUG' } },
         ],
+        cite: {
+          authors: [['Castillo-Eslava', 'Francisco'], ['Soriano-Miras', 'Rosa M.'], ['Trinidad-Requena', 'Antonio']],
+          title: 'Economía Circular y Comunicación Corporativa en el Sector Textil: Análisis Longitudinal de Inditex (2015–2023)',
+          container: 'International and Multidisciplinary Journal of Social Sciences (RIMCIS)',
+          volume: '15',
+          issue: '1',
+          pages: '1–29',
+          doi: '10.17583/rimcis.16055',
+        },
       },
     ],
   },
@@ -163,8 +230,8 @@ export const publicationGroups: PublicationGroup[] = [
           en: 'Manuel Freire Ferrando (supervised by Rosa María Soriano Miras and Harlan Koff)',
         },
         venueRest: {
-          es: 'v1.0.0 · Licencia MIT · Universidad de Granada',
-          en: 'v1.0.0 · MIT Licence · University of Granada',
+          es: 'v1.0.0, licencia MIT, Universidad de Granada',
+          en: 'v1.0.0, MIT licence, University of Granada',
         },
         summary: {
           es: 'Flujo de trabajo con modelos de lenguaje y embeddings para medir la coherencia entre textos normativos y marcos de sostenibilidad.',
@@ -174,6 +241,12 @@ export const publicationGroups: PublicationGroup[] = [
           { url: 'https://github.com/simropaugr/indice-coherencia-normativa', platform: 'github', label: { es: 'GitHub', en: 'GitHub' } },
           { url: 'https://github.com/simropaugr/indice-coherencia-normativa/blob/main/CITATION.cff', label: { es: 'CITATION.cff', en: 'CITATION.cff' } },
         ],
+        cite: {
+          authors: [['Freire Ferrando', 'Manuel']],
+          version: '1.0.0',
+          publisher: 'Universidad de Granada',
+          url: 'https://github.com/simropaugr/indice-coherencia-normativa',
+        },
       },
     ],
   },
@@ -199,7 +272,30 @@ export const publicationGroups: PublicationGroup[] = [
           { url: 'https://doi.org/10.5477/cis/ac.54.327', label: { es: 'DOI', en: 'DOI' } },
           { url: 'https://zenodo.org/records/21670851', platform: 'zenodo', label: { es: 'Zenodo', en: 'Zenodo' } },
         ],
+        cite: {
+          editors: [['Soriano Miras', 'Rosa María'], ['Trinidad Requena', 'Antonio'], ['Barros Rodríguez', 'Francisco']],
+          publisher: 'Centro de Investigaciones Sociológicas',
+          doi: '10.5477/cis/ac.54.327',
+        },
       },
     ],
   },
 ];
+
+/**
+ * Variantes de nombre con que firman las personas del equipo: en la lista de autores
+ * enlazan a su ficha. Añadir aquí una variante nueva si aparece en otra publicación.
+ */
+export const teamAuthorAliases: Record<string, string> = {
+  'Rosa M. Soriano Miras': 'rosa-maria-soriano-miras',
+  'Rosa M. Soriano-Miras': 'rosa-maria-soriano-miras',
+  'Rosa María Soriano Miras': 'rosa-maria-soriano-miras',
+  'Antonio Trinidad Requena': 'antonio-trinidad-requena',
+  'Antonio Trinidad-Requena': 'antonio-trinidad-requena',
+  'María Becerro': 'maria-exposito-becerro',
+  'Lucía Granda': 'lucia-granda-ortells',
+  'Rita Sobczyk': 'rita-aleksandra-sobczyk',
+  'Francisco Castillo-Eslava': 'francisco-de-asis-castillo-eslava',
+  'Francisco Barros Rodríguez': 'francisco-barros-rodriguez',
+  'Harlan Koff': 'harlan-koff',
+};

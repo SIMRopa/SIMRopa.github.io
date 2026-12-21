@@ -9,7 +9,7 @@ import archivoFont from '@fontsource-variable/archivo/files/archivo-latin-wght-n
     <meta name="theme-color" content="#f7f8f6" />
     <meta name="robots" content="noindex" />
     <link rel="preload" href={archivoFont} as="font" type="font/woff2" crossorigin="anonymous" />
-    <title>404 · Sin señal | SIMROPA</title>
+    <title>Sin señal (error 404) | SIMROPA</title>
     <script is:inline>
       (() => {
         const path = window.location.pathname || '';
@@ -23,7 +23,7 @@ import archivoFont from '@fontsource-variable/archivo/files/archivo-latin-wght-n
         const lang = /^\/en(\/|$)/.test(path) || fromEnRef ? 'en' : 'es';
         document.documentElement.dataset.lang = lang;
         document.documentElement.lang = lang;
-        if (lang === 'en') document.title = '404 · No signal | SIMROPA';
+        if (lang === 'en') document.title = 'No signal (error 404) | SIMROPA';
       })();
     </script>
     <style is:inline set:html={`
@@ -619,7 +619,7 @@ import archivoFont from '@fontsource-variable/archivo/files/archivo-latin-wght-n
       (() => {
         const dict = {
           es: {
-            docTitle: '404 · Sin señal | SIMROPA',
+            docTitle: 'Sin señal (error 404) | SIMROPA',
             langSwitch: 'English',
             langSwitchCode: 'en',
             navLabel: 'Principal',
@@ -627,7 +627,7 @@ import archivoFont from '@fontsource-variable/archivo/files/archivo-latin-wght-n
             routes: { home: '/', project: '/proyecto/', publications: '/publicaciones/', conpro: '/conpro/', team: '/equipo/', contact: '/contacto/' },
             puckAria: 'Hacer sonar el rastreador',
             calloutSearching: 'Buscando señal…',
-            calloutLost: '404 · Sin señal',
+            calloutLost: 'Error 404: sin señal',
             titleSearching: 'Buscando esta página…',
             titleLost: 'No se encuentra esta página.',
             leadLost: 'El rastreador de esta ruta dejó de emitir señal y se desconoce su paradero actual.',
@@ -651,7 +651,7 @@ import archivoFont from '@fontsource-variable/archivo/files/archivo-latin-wght-n
             ],
           },
           en: {
-            docTitle: '404 · No signal | SIMROPA',
+            docTitle: 'No signal (error 404) | SIMROPA',
             langSwitch: 'Español',
             langSwitchCode: 'es',
             navLabel: 'Primary',
@@ -659,7 +659,7 @@ import archivoFont from '@fontsource-variable/archivo/files/archivo-latin-wght-n
             routes: { home: '/en/', project: '/en/project/', publications: '/en/publications/', conpro: '/en/conpro/', team: '/en/team/', contact: '/en/contact/' },
             puckAria: 'Play sound on tracker',
             calloutSearching: 'Searching…',
-            calloutLost: '404 · No signal',
+            calloutLost: 'Error 404: no signal',
             titleSearching: 'Locating page…',
             titleLost: 'Page not found.',
             leadLost: 'The tracker for this route stopped broadcasting and its current whereabouts are unknown.',

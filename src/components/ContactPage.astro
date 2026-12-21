@@ -1,0 +1,72 @@
+---
+import ExternalLink from './ExternalLink.astro';
+import { copy } from '../content';
+import { href, sources, team, type Language } from '../project';
+
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const c = copy[lang];
+const t = c.contactPage;
+const person = team.find((member) => member.role === 'lead' && member.name === c.contactPerson)!;
+const [user, domain] = sources.email.split('@');
+const channels = [
+  { url: sources.instagram, platform: 'instagram' as const, ...c.channels.instagram },
+  { url: sources.youtube, platform: 'youtube' as const, ...c.channels.youtube },
+];
+---
+<section class="shell contact-mail" aria-labelledby="contact-email-label">
+  <p id="contact-email-label" class="contact-label">{t.emailLabel}</p>
+  <a class="contact-address" href={`mailto:${sources.email}?subject=SIMROPA`}>{user}<span class="contact-domain">@{domain}</span></a>
+  <div class="contact-actions">
+    <a class="button" href={`mailto:${sources.email}?subject=SIMROPA`}>{t.write}<span class="button-arrow" aria-hidden="true">→</span></a>
+    <button class="contact-copy" type="button" data-email={sources.email} data-copied={t.copied} hidden>{t.copy}</button>
+    <span class="contact-status" role="status"></span>
+  </div>
+</section>
+
+<section class="row contact-row" aria-labelledby="contact-person-title">
+  <div class="shell row-grid">
+    <h2 id="contact-person-title" class="row-title">{t.personTitle}</h2>
+    <div class="row-body contact-person">
+      {person.photo && (
+        <a class="contact-portrait-link" href={href(lang, 'team', person.slug)} tabindex="-1" aria-hidden="true"><img class="contact-portrait" src={person.photo.src} width={person.photo.width} height={person.photo.height} alt={`${c.portraitOf} ${person.name}`} loading="lazy" decoding="async" /></a>
+      )}
+      <div>
+        <p class="contact-name"><a href={href(lang, 'team', person.slug)}>{person.name}</a></p>
+        <p class="contact-meta">{c.contactRole}<br />{c.contactPosition}<br />{c.institution}</p>
+        <div class="contact-links">
+          {person.orcid && <ExternalLink href={`https://orcid.org/${person.orcid}`} platform="orcid">ORCID</ExternalLink>}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="row contact-row" aria-labelledby="contact-channels-title">
+  <div class="shell row-grid">
+    <h2 id="contact-channels-title" class="row-title">{t.channelsTitle}</h2>
+    <ul class="row-body channel-list" role="list">
+      {channels.map((item) => (
+        <li>
+          <ExternalLink href={item.url} platform={item.platform}>
+            <span class="channel-name">{item.name}</span>
+            <span class="channel-detail">{item.handle}</span>
+          </ExternalLink>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.contact-copy');
+  const status = document.querySelector<HTMLElement>('.contact-status');
+  if (button && status && navigator.clipboard) {
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(button.dataset.email!);
+      status.textContent = button.dataset.copied!;
+      setTimeout(() => { status.textContent = ''; }, 2500);
+    });
+  }
+</script>

@@ -1,71 +1,127 @@
 ---
 import ExternalLink from './ExternalLink.astro';
+import FundingNotice from './FundingNotice.astro';
+import VideoEmbed from './VideoEmbed.astro';
+import NewsList from './NewsList.astro';
+import SocialRow from './SocialRow.astro';
+import { hasNews, news, newsCopy } from '../news';
 import { copy } from '../content';
-import { href, projectTitle, sources, type Language, type Platform } from '../project';
+import { publicationGroups, publicationsCopy } from '../publications';
+import { href, projectTitle, sources, team, type Language, type Platform } from '../project';
 
 interface Props { lang: Language }
 const { lang } = Astro.props;
 const c = copy[lang];
-const fullTitle = lang === 'es' ? projectTitle : 'What comes after mass clothing consumption? Circular economy in the fashion industry through citizen science';
-const questionEnd = fullTitle.indexOf('?') + 1;
+const h = c.home;
+const fullTitle = lang === 'es' ? projectTitle : h.footerTitle;
+const question = fullTitle.slice(0, fullTitle.indexOf('?') + 1);
+const subtitle = fullTitle.slice(question.length).trim();
+const ids = lang === 'es'
+  ? { video: 'video', news: 'noticias', pubs: 'publicaciones', team: 'equipo', social: 'redes', channels: 'canales' }
+  : { video: 'video', news: 'news', pubs: 'publications', team: 'team', social: 'social', channels: 'channels' };
 
-const repositoryLinks: { url: string; platform: Platform; name: string; detail: string; handle?: string }[] = [
-  { url: sources.github, platform: 'github', ...c.channels.github },
+const latest = publicationGroups[0].items.slice(0, 3);
+const pubTypes = publicationsCopy[lang].types;
+const institutions = new Set(team.map((person) => person.affiliation?.es).filter(Boolean)).size;
+const faces = team.filter((person) => person.photo).slice(0, 8);
+const moreFaces = team.length - faces.length;
+
+type Channel = { url: string; platform: Platform; name: string; detail: string; handle?: string };
+const channels: Channel[] = [
   { url: sources.zenodo, platform: 'zenodo', ...c.channels.zenodo },
   { url: sources.digibug, platform: 'digibug', ...c.channels.digibug },
-];
-
-const socialLinks: { url: string; platform: Platform; name: string; detail: string; handle?: string }[] = [
-  { url: sources.instagram, platform: 'instagram', ...c.channels.instagram },
+  { url: sources.github, platform: 'github', ...c.channels.github },
   { url: sources.youtube, platform: 'youtube', ...c.channels.youtube },
+  { url: sources.instagram, platform: 'instagram', ...c.channels.instagram },
 ];
 ---
-<section class="home-intro">
-  <div class="shell home-intro-grid">
-    <div class="home-title">
-      <h1>
-        {fullTitle.slice(0, questionEnd)}
-        <span>{fullTitle.slice(questionEnd).trim()}</span>
+<section class="intro" aria-labelledby="intro-title">
+  <div class="video-block video-stage" id={ids.video}>
+    <VideoEmbed id="BXCN2S1LhVE" title={h.videoTitle} playLabel={h.videoPlay} newTabLabel={c.newTab} duration="3:37" sizes="100vw" closeUpOnSmall eager />
+  </div>
+  <div class="shell intro-band">
+    <div class="intro-text">
+      <h1 id="intro-title">
+        <span class="intro-question">{question}</span>
+        <span class="intro-subtitle">{subtitle}</span>
       </h1>
-      <div class="home-actions">
-        <a class="button button-ink" href={href(lang, 'project')}>{c.homeCta}</a>
+      <FundingNotice lang={lang} variant="hero" />
+    </div>
+    <a class="button" href={href(lang, 'project')}>{c.homeCta}<span class="button-arrow" aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+{hasNews && (
+  <section class="row" id={ids.news} aria-labelledby="news-title">
+    <div class="shell row-grid row-stack">
+      <div class="row-title">
+        <h2 id="news-title">{newsCopy[lang].latestTitle}</h2>
+        {news.length > 3 && <p class="row-note"><a class="text-link" href={href(lang, 'news')}>{newsCopy[lang].all}<span aria-hidden="true">→</span></a></p>}
+      </div>
+      <div class="row-body">
+        <NewsList {lang} items={news.slice(0, 3)} headingLevel="h3" context="home" />
       </div>
     </div>
-    <div class="home-image">
-      <img src="/intercambio-ropa.webp" srcset="/intercambio-ropa-720.webp 720w, /intercambio-ropa.webp 1440w" sizes="(max-width: 46rem) 91vw, 43vw" alt={c.homePhotoAlt} width="1440" height="960" fetchpriority="high" />
+  </section>
+)}
+
+<section class="row" id={ids.pubs} aria-labelledby="pubs-title">
+  <div class="shell row-grid row-stack">
+    <div class="row-title">
+      <h2 id="pubs-title">{h.pubsTitle}</h2>
+      <p class="row-note"><a class="text-link" href={href(lang, 'publications')}>{h.pubsAll}<span aria-hidden="true">→</span></a></p>
+    </div>
+    <ul class="row-body pub-rows" role="list">
+      {latest.map((item) => {
+        const itemTitle = typeof item.title === 'string' ? item.title : item.title[lang];
+        const itemLang = typeof item.lang === 'string' ? item.lang : item.lang[lang];
+        const primary = item.links[0];
+        return (
+          <li>
+            <p class="pub-row-meta">{pubTypes[item.type]}, {item.year}</p>
+            <h3 lang={itemLang === lang ? undefined : itemLang}><a href={href(lang, 'publications') + '#' + item.id}>{itemTitle}</a></h3>
+            <p class="pub-row-authors">{item.authors[lang]}</p>
+            {item.venueItalic && <p class="pub-row-venue"><em>{item.venueItalic}</em></p>}
+            {primary && <p class="pub-row-link"><ExternalLink href={primary.url} platform={primary.platform}>{primary.label[lang]}</ExternalLink></p>}
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<section class="row" id={ids.team} aria-labelledby="team-title">
+  <div class="shell row-grid row-stack">
+    <h2 id="team-title" class="row-title">{c.nav.team}</h2>
+    <div class="row-body home-team">
+      <ul class="faces" role="list" aria-hidden="true">
+        {faces.map((person) => (
+          <li><img src={`/team/thumbs/${person.slug}.webp`} width="112" height="112" alt="" loading="lazy" decoding="async" /></li>
+        ))}
+        {moreFaces > 0 && <li class="faces-more">+{moreFaces}</li>}
+      </ul>
+      <div>
+        <p class="team-text">{h.teamText(team.length, institutions)}</p>
+        <a class="button" href={href(lang, 'team')}>{h.teamCta}<span class="button-arrow" aria-hidden="true">→</span></a>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="home-directory">
-  <div class="shell home-directory-grid">
-    <div class="channel-group">
-      <h2>{c.homeGroups.repositories}</h2>
-      <ul class="channel-list" role="list">
-        {repositoryLinks.map((item) => (
-          <li>
-            <div class="channel-head">
-              <ExternalLink href={item.url} platform={item.platform}>{item.name}</ExternalLink>
-              {item.handle && <span class="channel-handle">{item.handle}</span>}
-            </div>
-            <p>{item.detail}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
-    <div class="channel-group">
-      <h2>{c.homeGroups.social}</h2>
-      <ul class="channel-list" role="list">
-        {socialLinks.map((item) => (
-          <li>
-            <div class="channel-head">
-              <ExternalLink href={item.url} platform={item.platform}>{item.name}</ExternalLink>
-              {item.handle && <span class="channel-handle">{item.handle}</span>}
-            </div>
-            <p>{item.detail}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
+<SocialRow {lang} id={ids.social} />
+
+<section class="row" id={ids.channels} aria-labelledby="channels-title">
+  <div class="shell row-grid row-stack">
+    <h2 id="channels-title" class="row-title">{h.channelsTitle}</h2>
+    <ul class="row-body channel-list" role="list">
+      {channels.map((item) => (
+        <li>
+          <ExternalLink href={item.url} platform={item.platform}>
+            <span class="channel-name">{item.name}</span>
+            <span class="channel-detail">{item.handle && item.platform !== 'github' ? item.handle : item.detail}</span>
+          </ExternalLink>
+        </li>
+      ))}
+    </ul>
   </div>
 </section>

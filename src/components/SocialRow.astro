@@ -1,0 +1,85 @@
+---
+/**
+ * Portada: lo último del canal de YouTube y de Instagram. Los datos y las miniaturas los
+ * genera cada día scripts/update-social.mjs (tarea .github/workflows/social.yml), así que
+ * no se carga nada de YouTube ni de Meta al abrir la página. Sin contenido, la fila no aparece.
+ */
+import ExternalLink from './ExternalLink.astro';
+import social from '../data/social.json';
+import { copy } from '../content';
+import { sources, type Language } from '../project';
+
+interface Props { lang: Language; id: string }
+const { lang, id } = Astro.props;
+const c = copy[lang];
+const h = c.home;
+const videos = social.youtube;
+const posts = social.instagram;
+const date = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', year: 'numeric' });
+const shortDate = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', year: 'numeric' });
+const kinds = { reel: h.socialReel, album: h.socialAlbum, image: h.socialPost } as const;
+---
+{(videos.length > 0 || posts.length > 0) && (
+  <section class="row" {id} aria-labelledby="social-title">
+    <div class="shell row-grid row-stack">
+      <div class="row-title">
+        <h2 id="social-title">{h.socialTitle}</h2>
+        <p class="row-note social-profiles">
+          <ExternalLink href={sources.youtube} platform="youtube">YouTube</ExternalLink>
+          <ExternalLink href={sources.instagram} platform="instagram">Instagram</ExternalLink>
+        </p>
+      </div>
+      <div class="row-body social-body">
+        {videos.length > 0 && (
+          <ul class="social-videos" role="list">
+            {videos.map((video) => (
+              <li>
+                <div class="video-frame social-video" data-video-id={video.id} data-video-title={video.title}>
+                  <a class="video-facade" href={video.url} target="_blank" rel="noopener">
+                    <img
+                      src={`/social/youtube/${video.id}-960.webp`}
+                      srcset={`/social/youtube/${video.id}-480.webp 480w, /social/youtube/${video.id}-960.webp 960w`}
+                      sizes="(max-width: 52rem) 92vw, 26rem"
+                      width="960" height="540" alt="" loading="lazy" decoding="async"
+                    />
+                    <span class="video-play">
+                      <span class="video-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5.5v13L19 12z" fill="currentColor" /></svg></span>
+                      <span class="video-play-label">{h.videoPlay}</span>
+                      <span class="visually-hidden">: {video.title}<span class="video-newtab"> ({c.newTab})</span></span>
+                    </span>
+                  </a>
+                </div>
+                <h3 class="social-video-title">{video.title}</h3>
+                <p class="social-date"><time datetime={video.date}>{date.format(new Date(video.date))}</time></p>
+              </li>
+            ))}
+          </ul>
+        )}
+        {posts.length > 0 && (
+          <ul class="social-posts" role="list">
+            {posts.map((post) => (
+              <li>
+                <a class="social-post" href={post.url} target="_blank" rel="noopener" aria-describedby="opens-in-new-tab">
+                  <img
+                    src={`/social/instagram/${post.id}-640.webp`}
+                    srcset={`/social/instagram/${post.id}-320.webp 320w, /social/instagram/${post.id}-640.webp 640w`}
+                    sizes="(max-width: 52rem) 30vw, 13rem"
+                    width="640" height="640" alt={post.text} loading="lazy" decoding="async"
+                  />
+                  {post.type !== 'image' && (
+                    <span class="social-post-kind" aria-hidden="true">
+                      {post.type === 'reel'
+                        ? <svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13L19 12z" fill="currentColor" /></svg>
+                        : <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="7" width="13" height="13" rx="2" /><path d="M4 16V5a1 1 0 0 1 1-1h11" /></svg>}
+                    </span>
+                  )}
+                  <span class="visually-hidden">{kinds[post.type as keyof typeof kinds]}, {shortDate.format(new Date(post.date))}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  </section>
+)}

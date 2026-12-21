@@ -2,7 +2,9 @@
   "name": "simropa-web",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24.0.0" },
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
@@ -12,5 +14,8 @@
     "@astrojs/sitemap": "3.7.3",
     "@fontsource-variable/archivo": "5.2.8",
     "astro": "7.4.13"
+  },
+  "devDependencies": {
+    "sharp": "0.35.5"
   }
 }
