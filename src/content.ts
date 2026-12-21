@@ -13,7 +13,7 @@ export const copy = {
     // Textos para buscadores (meta description): unos 150 caracteres, sin repetir el título
     description: 'Proyecto de investigación de la Universidad de Granada sobre ropa usada y economía circular en la moda a través de la ciencia ciudadana (PID2023-148791NB-I00).',
     metaProject: 'Punto de partida, hipótesis, objetivos y metodología de SIMROPA, proyecto de la Universidad de Granada sobre economía circular en la industria de la moda.',
-    metaPrivacy: 'La web de SIMROPA no usa cookies ni herramientas de seguimiento y no recoge datos personales. Qué se guarda en tu navegador y quién aloja la web.',
+    metaPrivacy: 'La web de SIMROPA no usa cookies propias ni herramientas de seguimiento. Qué cookies usan los vídeos de YouTube, cómo aceptarlas o rechazarlas y qué se guarda en tu navegador.',
     metaContact: 'Contacto del proyecto SIMROPA: Rosa María Soriano Miras, investigadora principal. Departamento de Sociología, Universidad de Granada.',
     metaPerson: (name: string, role: string, affiliation?: string) => `${name}${affiliation ? ` (${affiliation})` : ''}. ${role}. Proyecto SIMROPA de la Universidad de Granada.`,
     homeCta: 'Información del proyecto',
@@ -131,7 +131,7 @@ export const copy = {
     nav: { home: 'Home', project: 'Project', publications: 'Publications', news: 'News', conpro: 'CON&PRO', team: 'Team', contact: 'Contact', privacy: 'Privacy and cookies' },
     description: 'University of Granada research project on used clothing and the circular economy in fashion through citizen science (PID2023-148791NB-I00).',
     metaProject: 'Starting point, hypothesis, objectives and methodology of SIMROPA, a University of Granada project on the circular economy in the fashion industry.',
-    metaPrivacy: 'The SIMROPA website uses no cookies or tracking tools and collects no personal data. What your browser stores and who hosts the site.',
+    metaPrivacy: 'The SIMROPA website sets no cookies of its own and uses no tracking tools. Which cookies YouTube videos use, how to accept or reject them and what your browser stores.',
     metaContact: 'Contact the SIMROPA project: Rosa María Soriano Miras, principal investigator. Department of Sociology, University of Granada.',
     metaPerson: (name: string, role: string, affiliation?: string) => `${name}${affiliation ? ` (${affiliation})` : ''}. ${role}. SIMROPA project, University of Granada.`,
     homeCta: 'Project overview',

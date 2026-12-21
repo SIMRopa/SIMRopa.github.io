@@ -13,7 +13,7 @@
 export type Choice = 'yes' | 'no';
 
 const KEY = 'simropa-cookies';
-const VERSION = 1;
+const VERSION = 2;
 /** La AEPD aconseja que la elección no dure más de 24 meses. */
 const MAX_AGE = 24 * 30 * 24 * 60 * 60 * 1000;
 

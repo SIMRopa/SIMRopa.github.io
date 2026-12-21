@@ -2,15 +2,16 @@
 /**
  * Aviso general de cookies: una franja fina al pie de la pantalla, en todas las páginas, hasta que se elige.
  * No bloquea la web ni oscurece la página. Según la guía de la AEPD (mayo de 2024), «Aceptar» y «Rechazar»
- * van juntos y con el mismo aspecto, y nada se carga sin aceptar: no lo cambies. SIMROPA no usa publicidad ni
- * medición: el texto deja claro que las cookies son de los contenidos externos; el detalle está en privacidad. La lógica está en src/consent.ts.
+ * van juntos y con el mismo aspecto, y nada se carga sin aceptar: no lo cambies. La guía exige decir de quién
+ * son las cookies y para qué se usan, sin fórmulas vagas («sus propios fines») ni «puede». Son de Google: SIMROPA no
+ * hace medición ni publicidad. La lógica está en src/consent.ts.
  */
 import { href, type Language } from '../project';
 interface Props { lang: Language }
 const { lang } = Astro.props;
 const t = {
-  es: { label: 'Aviso de cookies', ask: 'Elige una opción para ver este contenido.', text: 'Los vídeos y otros contenidos externos pueden guardar cookies de terceros, con sus propios fines.', more: 'Más información', yes: 'Aceptar', no: 'Rechazar' },
-  en: { label: 'Cookie notice', ask: 'Choose an option to see this content.', text: 'Videos and other external content may store third-party cookies, for their own purposes.', more: 'More information', yes: 'Accept', no: 'Reject' },
+  es: { label: 'Aviso de cookies', ask: 'Elige una opción para ver este contenido.', text: 'Los vídeos de YouTube usan cookies de Google para medición y publicidad.', more: 'Más información', yes: 'Aceptar', no: 'Rechazar' },
+  en: { label: 'Cookie notice', ask: 'Choose an option to see this content.', text: 'YouTube videos use Google cookies for measurement and advertising.', more: 'More information', yes: 'Accept', no: 'Reject' },
 }[lang];
 ---
 <section class="cookie-notice" aria-label={t.label} tabindex="-1" hidden>
