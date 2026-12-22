@@ -25,7 +25,7 @@ const t = {
 </section>
 
 <script>
-  import { onAsk, onChoice, setChoice, type Choice } from '../consent';
+  import { NOTICE_EVENT, onAsk, onChoice, setChoice, type Choice } from '../consent';
 
   const notice = document.querySelector<HTMLElement>('.cookie-notice');
   if (notice) {
@@ -36,7 +36,15 @@ const t = {
     let origin: HTMLElement | null = null;
     // El pie y los elementos enfocados no quedan tapados por la franja
     const measure = () => root.style.setProperty('--cookie-h', `${notice.offsetHeight}px`);
-    new ResizeObserver(measure).observe(notice);
+    // Un bloqueador puede ocultarlo, sacarlo de la pantalla o borrarlo en cualquier momento
+    const inView = () => {
+      const box = notice.getBoundingClientRect();
+      const style = getComputedStyle(notice);
+      return box.width > 0 && box.height > 0 && box.bottom > 0 && box.right > 0 && box.top < innerHeight && box.left < innerWidth
+        && style.visibility === 'visible' && Number(style.opacity) > 0 && style.pointerEvents !== 'none';
+    };
+    const announce = () => document.dispatchEvent(new Event(NOTICE_EVENT));
+    new ResizeObserver(() => { measure(); announce(); }).observe(notice);
 
     onChoice((value) => {
       notice.hidden = value !== null;
@@ -47,7 +55,7 @@ const t = {
       origin = document.activeElement as HTMLElement | null;
       lead.hidden = false;
       notice.focus({ preventScroll: true });
-    });
+    }, inView);
     notice.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach((button) => button.addEventListener('click', () => {
       setChoice(button.dataset.choice as Choice);
       if (origin?.isConnected) origin.focus({ preventScroll: true });

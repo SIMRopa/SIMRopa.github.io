@@ -2,9 +2,12 @@
  * Permiso de cookies de toda la web. El aviso lo pinta CookieNotice.astro en todas las páginas.
  * Cualquier elemento que cargue algo de terceros o guarde cookies no exentas debe pasar por aquí:
  *
- *   import { choice, onChoice, askConsent } from '../consent';
+ *   import { askConsent, canAsk, onChoice } from '../consent';
  *   onChoice((value) => { if (value === 'yes') cargarElemento(); });   // ahora y cada vez que cambie
- *   if (await askConsent() === 'yes') cargarElemento();                // al pulsar algo que lo necesita
+ *   if (canAsk() && await askConsent() === 'yes') cargarElemento();    // al pulsar algo que lo necesita
+ *
+ * Los bloqueadores (uBlock, AdGuard…) ocultan el aviso o no dejan cargar su script. Entonces canAsk() es false y
+ * nadie puede contestar: ofrece otra salida que no necesite permiso y nunca lo des por aceptado.
  *
  * Al añadir un elemento: 1) sube VERSION, para que se vuelva a preguntar a quien ya eligió;
  * 2) revisa los textos de CookieNotice.astro y PrivacyPage.astro; 3) si sus cookies tienen otra
@@ -21,6 +24,7 @@ type Listener = (value: Choice | null) => void;
 const listeners = new Set<Listener>();
 let current = read();
 let ask: () => void = () => {};
+let reachable: () => boolean = () => false;
 
 function read(): Choice | null {
   try {
@@ -58,5 +62,11 @@ export function askConsent(): Promise<Choice> {
   });
 }
 
-/** Lo usa CookieNotice.astro para decir cómo se llama la atención sobre el aviso. */
-export const onAsk = (handler: () => void) => { ask = handler; };
+/** ¿Se puede contestar al aviso ahora mismo? Falso si un bloqueador lo ha ocultado o no lo ha dejado cargar. */
+export const canAsk = () => reachable();
+
+/** Evento del documento: el aviso ha pasado a verse o ha dejado de verse. */
+export const NOTICE_EVENT = 'simropa-cookie-notice';
+
+/** Lo usa CookieNotice.astro para decir cómo se llama la atención sobre el aviso y si está a la vista. */
+export const onAsk = (handler: () => void, isReachable: () => boolean) => { ask = handler; reachable = isReachable; };

@@ -6,7 +6,8 @@
  *
  * Las cookies de YouTube dependen del aviso general (consent.ts): aceptadas, el vídeo arranca al primer
  * clic; rechazadas, el botón lo abre en YouTube, en otra pestaña; sin elegir, el clic lleva al aviso y,
- * al aceptar, el vídeo empieza solo.
+ * al aceptar, el vídeo empieza solo. Si un bloqueador oculta el aviso, nadie puede aceptar: se abre en YouTube,
+ * como si se hubieran rechazado.
  * El mismo script sirve a los vídeos de la fila «En redes».
  */
 interface Props {
@@ -44,7 +45,7 @@ const watchUrl = `https://www.youtube.com/watch?v=${id}`;
 </div>
 
 <script>
-  import { askConsent, choice, onChoice } from '../consent';
+  import { askConsent, canAsk, choice, NOTICE_EVENT, onChoice } from '../consent';
 
   const ORIGIN = 'https://www.youtube-nocookie.com';
   let warmed = false;
@@ -78,18 +79,22 @@ const watchUrl = `https://www.youtube.com/watch?v=${id}`;
     const facade = frame.querySelector<HTMLAnchorElement>('.video-facade');
     if (!facade) return;
     const note = facade.querySelector<HTMLElement>('.video-newtab');
-    // Con las cookies rechazadas el enlace abre YouTube en otra pestaña; si no, el vídeo se ve aquí mismo.
-    onChoice((value) => {
-      const outside = value === 'no';
+    // Sin permiso ni forma de pedirlo, el enlace abre YouTube en otra pestaña; si no, el vídeo se ve aquí mismo.
+    const isOutside = () => choice() === 'no' || (choice() === null && !canAsk());
+    const update = () => {
+      const outside = isOutside();
       if (outside) facade.target = '_blank';
       else facade.removeAttribute('target');
       if (note) note.hidden = !outside;
-    });
+    };
+    onChoice(update);
+    document.addEventListener(NOTICE_EVENT, update);
     let waiting = false;
     facade.addEventListener('pointerenter', warm);
     facade.addEventListener('focus', warm);
     facade.addEventListener('click', async (event) => {
-      if (choice() === 'no' || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+      update();
+      if (isOutside() || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
       event.preventDefault();
       if (choice() === 'yes') return play(frame, facade);
       const first = !waiting;
